@@ -1,0 +1,25 @@
+:root {
+    color-scheme: light dark;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+/* The page before the app has loaded: a spinner in the middle of the window. */
+body {
+    align-content: center;
+    text-align: center;
+}
+
+.loading-track {
+    stroke: light-dark(#ccc, #444);
+}
+
+.loading-arc {
+    stroke: light-dark(#333, #ddd);
+}

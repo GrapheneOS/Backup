@@ -1,0 +1,24 @@
+# Gradle and Kotlin
+.gradle
+.kotlin
+**/build/
+!src/**/build/
+
+# Local configuration
+local.properties
+
+# IDE
+.idea
+*.iml
+captures
+
+# npm packages of the Wasm toolchain
+node_modules/
+
+# Signing
+*.jks
+*.keystore
+keystore.properties
+
+# OS
+.DS_Store
