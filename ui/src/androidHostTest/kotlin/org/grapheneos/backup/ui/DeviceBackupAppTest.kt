@@ -4,12 +4,15 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runAndroidComposeUiTest
 import androidx.compose.ui.test.v2.runComposeUiTest
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import org.grapheneos.backup.ui.resources.Res
-import org.grapheneos.backup.ui.resources.app_name
+import org.grapheneos.backup.ui.resources.action_skip
+import org.grapheneos.backup.ui.resources.start_title_device
 import org.jetbrains.compose.resources.getString
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -25,9 +28,27 @@ internal class DeviceBackupAppTest {
                 )
             }
 
-            val appName = getString(Res.string.app_name)
+            val title = getString(Res.string.start_title_device)
 
-            onNode(isHeading() and hasText(appName)).assertIsDisplayed()
+            onNode(isHeading() and hasText(title)).assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun deviceBackupApp_skipClick_callsOnSkipClick() {
+        var skipped = false
+
+        runComposeUiTest {
+            setContent {
+                DeviceBackupApp(
+                    onFinish = {},
+                    onSkipClick = { skipped = true },
+                )
+            }
+
+            onNodeWithText(getString(Res.string.action_skip)).performClick()
+
+            assertTrue(actual = skipped)
         }
     }
 

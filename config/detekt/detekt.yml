@@ -20,6 +20,21 @@ complexity:
   NamedArguments:
     active: true
     allowedArguments: 1
+    # Vector path data is a list of coordinates, as in the SVG it is drawn from. Names would
+    # only repeat x and y. Arcs are left out: their flags read better with names.
+    ignoreMethods:
+      - 'androidx.compose.ui.graphics.vector.PathBuilder.moveTo'
+      - 'androidx.compose.ui.graphics.vector.PathBuilder.moveToRelative'
+      - 'androidx.compose.ui.graphics.vector.PathBuilder.lineTo'
+      - 'androidx.compose.ui.graphics.vector.PathBuilder.lineToRelative'
+      - 'androidx.compose.ui.graphics.vector.PathBuilder.curveTo'
+      - 'androidx.compose.ui.graphics.vector.PathBuilder.curveToRelative'
+      - 'androidx.compose.ui.graphics.vector.PathBuilder.reflectiveCurveTo'
+      - 'androidx.compose.ui.graphics.vector.PathBuilder.reflectiveCurveToRelative'
+      - 'androidx.compose.ui.graphics.vector.PathBuilder.quadTo'
+      - 'androidx.compose.ui.graphics.vector.PathBuilder.quadToRelative'
+      - 'androidx.compose.ui.graphics.vector.PathBuilder.reflectiveQuadTo'
+      - 'androidx.compose.ui.graphics.vector.PathBuilder.reflectiveQuadToRelative'
   TooManyFunctions:
     ignoreAnnotatedFunctions:
       - 'Preview'

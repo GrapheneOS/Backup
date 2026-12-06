@@ -1,8 +1,8 @@
 # Backup
 
 A Kotlin Multiplatform application with a shared Compose UI. For now the
-Android 17 (API 37) app and the Chromium WebAssembly build both display the app
-title.
+Android 17 (API 37) app opens on the Start screen, and the Chromium WebAssembly
+build displays the app title.
 
 ## Build and checks
 
