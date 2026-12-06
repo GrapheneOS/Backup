@@ -1,0 +1,4 @@
+# The Gradle wrapper scripts keep their line endings whatever `core.autocrlf` says on the
+# machine that checks them out: the shell script runs on Linux, the batch file on Windows.
+/gradlew text eol=lf
+*.bat text eol=crlf

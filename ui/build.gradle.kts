@@ -1,0 +1,65 @@
+import com.android.build.api.dsl.KotlinMultiplatformAndroidHostTestCompilation
+
+plugins {
+    id("backup.multiplatform-library")
+    id("org.jetbrains.compose")
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.kotlin.plugin.serialization")
+    // Mocks for commonTest, which also runs on Wasm, where MockK can't go.
+    id("dev.mokkery")
+}
+
+kotlin {
+    android {
+        androidResources {
+            enable = true
+        }
+        compilations.withType<KotlinMultiplatformAndroidHostTestCompilation>().configureEach {
+            isIncludeAndroidResources = true
+        }
+    }
+
+    wasmJs {
+        // A library has nothing to execute, but the Compose plugin fails the build without it:
+        // webpack bundles the Skiko runtime into the browser tests only for an executable
+        // (CMP-4906).
+        binaries.executable()
+    }
+
+    sourceSets {
+        androidMain.dependencies {
+            implementation(libs.androidx.adaptive)
+        }
+
+        commonMain.dependencies {
+            api(libs.compose.runtime)
+            api(libs.compose.ui)
+            api(libs.koin.core)
+
+            implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+            implementation(libs.androidx.navigation3.ui)
+            implementation(libs.compose.components.resources)
+            implementation(libs.compose.foundation)
+            implementation(libs.compose.material3)
+            implementation(libs.compose.ui.tooling.preview)
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.kotlinx.serialization.core)
+        }
+
+        getByName("androidHostTest").dependencies {
+            implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.compose.ui.test)
+            implementation(libs.androidx.compose.ui.test.manifest)
+            implementation(libs.robolectric)
+        }
+    }
+}
+
+compose.resources {
+    packageOfResClass = "org.grapheneos.backup.ui.resources"
+}
+
+dependencies {
+    // Renders previews of common composables in the IDE without shipping the tooling.
+    androidRuntimeClasspath(libs.compose.ui.tooling)
+}
