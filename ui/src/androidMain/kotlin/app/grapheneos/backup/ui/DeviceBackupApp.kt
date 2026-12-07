@@ -7,11 +7,11 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import app.grapheneos.backup.ui.core.DeviceTheme
 import app.grapheneos.backup.ui.navigation.BackupNavHost
-import app.grapheneos.backup.ui.start.navigation.startEntries
+import app.grapheneos.backup.ui.start.navigation.deviceStartEntries
 
 /**
- * The Android application, which shows the title screen. [onFinish] closes the app when a screen
- * finishes the flow; system Back on the first destination closes it without [onFinish].
+ * The Android application, which opens on the Start screen. [onFinish] closes the app when a
+ * screen finishes the flow; system Back on the first destination closes it without [onFinish].
  */
 @Composable
 public fun DeviceBackupApp(
@@ -21,7 +21,7 @@ public fun DeviceBackupApp(
     DeviceTheme {
         val entries = remember {
             entryProvider<NavKey> {
-                startEntries()
+                deviceStartEntries()
             }
         }
 
