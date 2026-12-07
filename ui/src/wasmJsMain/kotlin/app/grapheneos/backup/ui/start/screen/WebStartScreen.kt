@@ -18,7 +18,7 @@ import app.grapheneos.backup.ui.resources.app_name
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun StartScreen(
+internal fun WebStartScreen(
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -42,8 +42,8 @@ internal fun StartScreen(
 
 @PreviewLightDark
 @Composable
-private fun StartScreenPreview() {
+private fun WebStartScreenPreview() {
     BackupPreviewTheme {
-        StartScreen()
+        WebStartScreen()
     }
 }

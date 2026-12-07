@@ -7,7 +7,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import app.grapheneos.backup.ui.core.AppTheme
 import app.grapheneos.backup.ui.navigation.BackupNavHost
-import app.grapheneos.backup.ui.start.navigation.startEntries
+import app.grapheneos.backup.ui.start.navigation.webStartEntries
 
 /**
  * The web application, which shows the title screen.
@@ -19,7 +19,7 @@ public fun WebBackupApp(
     AppTheme {
         val entries = remember {
             entryProvider<NavKey> {
-                startEntries()
+                webStartEntries()
             }
         }
 

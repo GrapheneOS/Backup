@@ -32,6 +32,10 @@ kotlin {
     }
 
     sourceSets {
+        androidMain.dependencies {
+            implementation(libs.androidx.adaptive)
+        }
+
         commonMain.dependencies {
             api(libs.compose.runtime)
             api(libs.compose.ui)

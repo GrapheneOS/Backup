@@ -7,7 +7,7 @@ import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.v2.runAndroidComposeUiTest
 import androidx.compose.ui.test.v2.runComposeUiTest
 import app.grapheneos.backup.ui.resources.Res
-import app.grapheneos.backup.ui.resources.app_name
+import app.grapheneos.backup.ui.resources.start_title_device
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import org.jetbrains.compose.resources.getString
@@ -25,9 +25,9 @@ internal class DeviceBackupAppTest {
                 )
             }
 
-            val appName = getString(Res.string.app_name)
+            val title = getString(Res.string.start_title_device)
 
-            onNode(isHeading() and hasText(appName)).assertIsDisplayed()
+            onNode(isHeading() and hasText(title)).assertIsDisplayed()
         }
     }
 
