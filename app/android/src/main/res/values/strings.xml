@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The manifest can't read Compose resources; keep it equal to app_name in :ui. -->
+    <string name="app_name">Backup</string>
+</resources>

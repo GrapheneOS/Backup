@@ -1,0 +1,44 @@
+package app.grapheneos.backup.ui.navigation
+
+import androidx.navigation3.runtime.NavKey
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlinx.serialization.serializer
+
+/**
+ * The back stack saves each key with the polymorphic serializer of [NavKey], which looks up the
+ * serializer of a key in [backStackConfiguration]: by its class to save it and by its serial name
+ * to restore it. These tests check both lookups rather than saving a back stack: on Android that
+ * needs a Bundle, and commonTest runs on the Android host without Robolectric.
+ */
+internal class BackStackConfigurationTest {
+    @Test
+    fun backStackConfiguration_startKey_hasSerializerToSave() {
+        val serialName = serializer<BackupNavKey.Start>().descriptor.serialName
+
+        val serializer = backStackConfiguration.serializersModule.getPolymorphic(
+            baseClass = NavKey::class,
+            value = BackupNavKey.Start,
+        )
+
+        assertEquals(
+            expected = serialName,
+            actual = serializer?.descriptor?.serialName,
+        )
+    }
+
+    @Test
+    fun backStackConfiguration_startSerialName_hasSerializerToRestore() {
+        val serialName = serializer<BackupNavKey.Start>().descriptor.serialName
+
+        val deserializer = backStackConfiguration.serializersModule.getPolymorphic(
+            baseClass = NavKey::class,
+            serializedClassName = serialName,
+        )
+
+        assertEquals(
+            expected = serialName,
+            actual = deserializer?.descriptor?.serialName,
+        )
+    }
+}

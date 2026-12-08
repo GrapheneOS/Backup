@@ -1,0 +1,27 @@
+:root {
+    color-scheme: light dark;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+/* The page before the app has loaded: a spinner in the middle of the window, on the surface
+   color of the app's theme, so the background stays the same when the app appears. */
+body {
+    align-content: center;
+    background-color: light-dark(#FCF9F9, #0E0E0F);
+    text-align: center;
+}
+
+.loading-track {
+    stroke: light-dark(#ccc, #444);
+}
+
+.loading-arc {
+    stroke: light-dark(#333, #ddd);
+}

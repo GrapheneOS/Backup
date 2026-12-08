@@ -1,0 +1,8 @@
+<lint>
+    <!-- android:allowBackup="false" disables backup and device transfer for the preinstalled
+         system app. The debug build installs as a user app, so a device transfer still includes
+         its data. -->
+    <issue id="DataExtractionRules">
+        <ignore path="src/main/AndroidManifest.xml"/>
+    </issue>
+</lint>
