@@ -38,6 +38,7 @@ kotlin {
 
         androidMain.dependencies {
             implementation(libs.androidx.adaptive)
+            implementation(libs.koin.compose.viewmodel)
         }
 
         commonMain.dependencies {
@@ -61,6 +62,7 @@ kotlin {
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.compose.ui.test)
             implementation(libs.androidx.compose.ui.test.manifest)
+            implementation(libs.mockk)
             implementation(libs.robolectric)
         }
 

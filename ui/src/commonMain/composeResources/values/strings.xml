@@ -1,10 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Common -->
     <string name="app_name">Backup</string>
+    <string name="action_continue">Continue</string>
+    <string name="cd_close">Close</string>
+    <string name="label_this_device">This device</string>
+    <string name="label_old_phone">Old phone</string>
+
+    <!-- Start -->
     <string name="start_title_device">Where is your data now?</string>
     <string name="start_body_device">Contacts, messages, apps and files from an Android phone.</string>
     <string name="start_opt_another_phone">On another phone</string>
     <string name="start_opt_another_phone_sub">Android, over a USB cable</string>
     <string name="start_opt_computer">On a computer</string>
     <string name="start_opt_computer_sub">Backup saved on a computer</string>
+
+    <!-- Connect -->
+    <string name="connect_title">Connect your old phone</string>
+    <string name="connect_step_cable_device">Connect the phones with a USB-C data cable</string>
+    <string name="connect_step_unlock_device">Unlock the old phone</string>
+    <string name="connect_status_searching">Looking for the phone…</string>
+    <string name="connect_choose_title">Which one is your old phone?</string>
+    <string name="connect_choose_body">%1$d devices found. Pick the one to copy from.</string>
+    <string name="connect_notfound_title">Phone not found</string>
+    <string name="connect_notfound_cable">Does the cable carry data?</string>
+    <string name="connect_notfound_cable_sub">Charge-only cables won’t work</string>
+    <string name="connect_notfound_unlock">Is the old phone unlocked?</string>
+    <string name="connect_notfound_port">Try another port or cable</string>
+    <string name="connect_action_search_again">Search again</string>
+    <string name="connect_permission_title">Allow access to the phone</string>
+    <string name="connect_permission_body">Android asks whether this app may use the connected phone.</string>
+    <string name="connect_confirm_title">Confirm on your old phone</string>
+    <string name="connect_confirm_note">On the old phone, tap Copy</string>
+    <string name="connect_confirm_status">Waiting for the old phone…</string>
+    <string name="connect_again_title">The phone reconnected</string>
+    <string name="connect_again_body_device">The old phone switched to transfer mode, so Android sees it as a new device. Allow access again — nothing you selected is lost.</string>
+    <string name="connect_action_allow_again">Allow access again</string>
+    <string name="connect_reading_title">Checking what’s on your old phone</string>
+    <string name="connect_reading_body">Usually under a minute.</string>
+    <string name="connect_reading_hint">Keep the cable connected.</string>
+    <string name="connect_picture_searching">Old phone needs to be connected and unlocked</string>
+    <string name="connect_picture_notfound">Old phone isn’t detected on the cable</string>
+    <string name="connect_picture_permission">This device needs your permission</string>
+    <string name="connect_picture_confirm">Old phone needs confirmation</string>
+
+    <!-- Problems: device -->
+    <string name="p_access_title">No access to the old phone</string>
+    <string name="p_access_body">Access was declined in Android’s prompt. The transfer can’t continue without it.</string>
+    <string name="p_access_check_cable">Check cable</string>
 </resources>
