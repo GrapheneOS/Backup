@@ -1,0 +1,115 @@
+# Built on top of detekt's default configuration: only the differences are listed here.
+# Every finding fails the build. Fix findings in code and explain rule changes separately.
+
+config:
+  validation: true
+  warningsAsErrors: true
+
+complexity:
+  ComplexCondition:
+    # At most two checks joined by && or ||. Longer conditions name their parts as local vals.
+    allowedConditions: 2
+  LongMethod:
+    ignoreAnnotated:
+      - 'Preview'
+      - 'PreviewLightDark'
+  LongParameterList:
+    ignoreAnnotated:
+      - 'Composable'
+    ignoreDefaultParameters: true
+  NamedArguments:
+    active: true
+    allowedArguments: 1
+  TooManyFunctions:
+    ignoreAnnotatedFunctions:
+      - 'Preview'
+      - 'PreviewLightDark'
+
+coroutines:
+  GlobalCoroutineUsage:
+    active: true
+  SuspendFunSwallowedCancellation:
+    # A suspend function reports a failure by throwing, and the code that catches it must let
+    # cancellation through.
+    active: true
+  InjectDispatcher:
+    # DI modules are the composition root: they alone name a dispatcher, everything else
+    # receives one through its constructor.
+    excludes:
+      - '**/di/**'
+
+naming:
+  FunctionNaming:
+    excludes:
+      - '**/test/**'
+      - '**/androidTest/**'
+      - '**/commonTest/**'
+      - '**/jvmTest/**'
+      - '**/androidUnitTest/**'
+      - '**/androidInstrumentedTest/**'
+      - '**/androidHostTest/**'
+      - '**/jsTest/**'
+      - '**/wasmJsTest/**'
+      - '**/iosTest/**'
+    ignoreAnnotated:
+      - 'Composable'
+
+potential-bugs:
+  UnsafeCallOnNullableType:
+    # `!!` is allowed in every test source set. The default list misses androidHostTest and
+    # wasmJsTest.
+    excludes:
+      - '**/test/**'
+      - '**/androidTest/**'
+      - '**/commonTest/**'
+      - '**/jvmTest/**'
+      - '**/androidUnitTest/**'
+      - '**/androidInstrumentedTest/**'
+      - '**/androidHostTest/**'
+      - '**/jsTest/**'
+      - '**/wasmJsTest/**'
+      - '**/iosTest/**'
+
+style:
+  ForbiddenMethodCall:
+    active: true
+    methods:
+      - reason: >-
+          Does not cover the display cutout, so content slides under the camera
+          notch in landscape. Pad by the safe drawing insets instead.
+        value: 'androidx.compose.foundation.layout.navigationBarsPadding'
+      - reason: 'Console output is debugging left behind: remove it.'
+        value: 'kotlin.io.print'
+      - reason: 'Console output is debugging left behind: remove it.'
+        value: 'kotlin.io.println'
+      - reason: 'Never block a thread: the browser has only one.'
+        value: 'java.lang.Thread.sleep'
+      - reason: 'Never block a thread: the browser has only one.'
+        value: 'kotlinx.coroutines.runBlocking'
+  MagicNumber:
+    ignoreAnnotated:
+      - 'Composable'
+    ignoreCompanionObjectPropertyDeclaration: true
+    ignorePropertyDeclaration: true
+  OptionalUnit:
+    active: true
+  UnusedPrivateFunction:
+    ignoreAnnotated:
+      - 'Preview'
+      - 'PreviewLightDark'
+
+# io.nlopez.compose.rules: most rules are on by default, only the differences are listed here.
+Compose:
+  CompositionLocalAllowlist:
+    # The screens reach the Navigator through LocalNavigator.
+    allowedCompositionLocals: 'LocalNavigator'
+  ModifierMissing:
+    # Private helpers emit UI too, and the screen places them with a modifier like any other.
+    checkModifiersForVisibility: 'all'
+  UnstableCollections:
+    # Composable parameters take ImmutableList, ImmutableSet and ImmutableMap, never the
+    # read-only interfaces, which Compose can't prove stable.
+    active: true
+  ViewModelForwarding:
+    # A screen passes state and callbacks to its children, never its ScreenModel.
+    allowedStateHolderNames: '.*ViewModel,.*ScreenModel'
