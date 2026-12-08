@@ -99,14 +99,14 @@ internal class DeviceStartScreenTest {
 
     @Test
     @Config(qualifiers = "w880dp-h412dp-land")
-    fun options_compactLayoutInShortWindow_sitBelowHeading() {
+    fun options_expandedLayoutInShortWindow_fitInWindow() {
         runDeviceStartScreenTest(
-            layout = WindowLayout.Compact,
+            layout = WindowLayout.Expanded,
         ) {
-            val heading = nodeBounds(resource = Res.string.start_title_device)
-            val option = nodeBounds(resource = Res.string.start_opt_another_phone)
+            val computer = nodeBounds(resource = Res.string.start_opt_computer)
+            val windowBottom = onRoot().getUnclippedBoundsInRoot().bottom
 
-            assertTrue(actual = option.top >= heading.bottom)
+            assertTrue(actual = computer.bottom <= windowBottom)
         }
     }
 

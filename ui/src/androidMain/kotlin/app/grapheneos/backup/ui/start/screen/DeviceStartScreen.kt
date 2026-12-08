@@ -1,33 +1,27 @@
 package app.grapheneos.backup.ui.start.screen
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.grapheneos.backup.ui.common.components.HexagonIcon
 import app.grapheneos.backup.ui.common.components.Pane
+import app.grapheneos.backup.ui.common.components.ScreenFrame
 import app.grapheneos.backup.ui.common.components.SinglePaneMaxWidth
-import app.grapheneos.backup.ui.common.components.TwoPaneMaxWidth
+import app.grapheneos.backup.ui.common.components.TwoPanes
 import app.grapheneos.backup.ui.common.icons.InstallMobileIcon
 import app.grapheneos.backup.ui.core.BackupPreviewTheme
 import app.grapheneos.backup.ui.core.DeviceTheme
@@ -41,6 +35,7 @@ import app.grapheneos.backup.ui.start.component.StartOptions
 import org.jetbrains.compose.resources.stringResource
 
 private val BodyMaxWidth = 420.dp
+
 private val CompactHeroIconSize = 72.dp
 private val ExpandedHeroIconSize = 96.dp
 
@@ -59,33 +54,26 @@ internal fun DeviceStartScreen(
         )
     }
 
-    Surface(
-        modifier = modifier
-            .fillMaxSize(),
+    ScreenFrame(
+        modifier = modifier,
     ) {
-        Box(
-            modifier = Modifier
-                .safeDrawingPadding(),
-            contentAlignment = Alignment.Center,
-        ) {
-            when (layout) {
-                WindowLayout.Compact -> {
-                    CompactStart(
-                        options = options,
-                    )
-                }
+        when (layout) {
+            WindowLayout.Compact -> {
+                CompactStart(
+                    options = options,
+                )
+            }
 
-                WindowLayout.Medium -> {
-                    MediumStart(
-                        options = options,
-                    )
-                }
+            WindowLayout.Medium -> {
+                MediumStart(
+                    options = options,
+                )
+            }
 
-                WindowLayout.Expanded -> {
-                    ExpandedStart(
-                        options = options,
-                    )
-                }
+            WindowLayout.Expanded -> {
+                ExpandedStart(
+                    options = options,
+                )
             }
         }
     }
@@ -111,8 +99,7 @@ private fun CompactStart(
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         StartHeading(
-            iconSize = CompactHeroIconSize,
-            titleStyle = MaterialTheme.typography.displaySmallEmphasized,
+            expanded = false,
             modifier = Modifier
                 .padding(bottom = 24.dp),
         )
@@ -138,8 +125,7 @@ private fun MediumStart(
         ),
     ) {
         StartHeading(
-            iconSize = CompactHeroIconSize,
-            titleStyle = MaterialTheme.typography.displaySmallEmphasized,
+            expanded = false,
         )
         options()
     }
@@ -151,51 +137,50 @@ private fun ExpandedStart(
     options: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier
-            .widthIn(max = TwoPaneMaxWidth)
-            .fillMaxSize()
-            .padding(24.dp),
-        horizontalArrangement = Arrangement.spacedBy(24.dp),
-    ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp),
-            verticalArrangement = Arrangement.Center,
-        ) {
-            StartHeading(
-                iconSize = ExpandedHeroIconSize,
-                titleStyle = MaterialTheme.typography.displayMediumEmphasized,
-            )
-        }
-
-        Pane(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight(),
-        ) {
+    TwoPanes(
+        start = {
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(32.dp),
+                    .padding(horizontal = 24.dp),
                 verticalArrangement = Arrangement.Center,
             ) {
-                options()
+                StartHeading(
+                    expanded = true,
+                )
             }
-        }
-    }
+        },
+        end = {
+            Pane {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(32.dp),
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    options()
+                }
+            }
+        },
+        modifier = modifier,
+    )
 }
 
 @Composable
 private fun StartHeading(
-    iconSize: Dp,
-    titleStyle: TextStyle,
+    expanded: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val iconSize = when {
+        expanded -> ExpandedHeroIconSize
+        else -> CompactHeroIconSize
+    }
+    val titleStyle = when {
+        expanded -> MaterialTheme.typography.displayMediumEmphasized
+        else -> MaterialTheme.typography.displaySmallEmphasized
+    }
+
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(16.dp),
