@@ -5,6 +5,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
+import app.grapheneos.backup.ui.connect.navigation.connectEntries
 import app.grapheneos.backup.ui.core.DeviceTheme
 import app.grapheneos.backup.ui.navigation.BackupNavHost
 import app.grapheneos.backup.ui.start.navigation.deviceStartEntries
@@ -22,6 +23,8 @@ public fun DeviceBackupApp(
         val entries = remember {
             entryProvider<NavKey> {
                 deviceStartEntries()
+
+                connectEntries()
             }
         }
 
