@@ -32,6 +32,10 @@ kotlin {
     }
 
     sourceSets {
+        matching { sourceSet -> sourceSet.name.endsWith("Test") }.configureEach {
+            languageSettings.optIn("kotlinx.coroutines.ExperimentalCoroutinesApi")
+        }
+
         androidMain.dependencies {
             implementation(libs.androidx.adaptive)
         }
@@ -47,6 +51,8 @@ kotlin {
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
             implementation(libs.compose.ui.tooling.preview)
+            implementation(libs.koin.core.viewmodel)
+            implementation(libs.kotlinx.collections.immutable)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.core)
         }
@@ -58,9 +64,13 @@ kotlin {
             implementation(libs.robolectric)
         }
 
+        commonTest.dependencies {
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.turbine)
+        }
+
         wasmJsTest.dependencies {
             implementation(libs.compose.ui.test)
-            implementation(libs.kotlinx.coroutines.test)
         }
     }
 }
