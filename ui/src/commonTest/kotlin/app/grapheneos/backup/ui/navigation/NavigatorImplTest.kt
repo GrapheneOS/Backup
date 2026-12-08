@@ -14,6 +14,7 @@ internal class NavigatorImplTest {
     private val backStack = mutableListOf<NavKey>(BackupNavKey.Start, TestNavKey)
     private val navigationReducer = mock<NavigationReducer>(mode = MockMode.autoUnit)
     private var finishCount = 0
+
     private val navigator = NavigatorImpl(
         backStack = backStack,
         navigationReducer = navigationReducer,
