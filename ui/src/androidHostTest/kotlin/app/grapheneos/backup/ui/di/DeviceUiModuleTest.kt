@@ -4,6 +4,7 @@ import android.os.Environment
 import androidx.lifecycle.viewModelScope
 import app.grapheneos.backup.ui.choose.data.FreeSpaceSource
 import app.grapheneos.backup.ui.choose.data.SelectionRepository
+import app.grapheneos.backup.ui.choose.screen.ChooseViewModel
 import app.grapheneos.backup.ui.connect.screen.ConnectViewModel
 import app.grapheneos.backup.ui.testutil.runViewModelTest
 import kotlin.test.Test
@@ -74,6 +75,29 @@ internal class DeviceUiModuleTest {
                 expected = AVAILABLE_BLOCKS.toLong() * ShadowStatFs.BLOCK_SIZE,
                 actual = freeBytes,
             )
+        }
+    }
+
+    @Test
+    fun deviceUiModule_addedToUiModule_resolvesChooseViewModel() {
+        runViewModelTest { dispatcher ->
+            val application = koinApplication {
+                modules(
+                    modules = listOf(
+                        uiModule,
+                        deviceUiModule,
+                        module {
+                            single<CoroutineDispatcher>(qualifier = IoDispatcher) { dispatcher }
+                        },
+                    ),
+                )
+            }
+
+            val viewModel = application.koin.getOrNull<ChooseViewModel>()
+            viewModel?.viewModelScope?.cancel()
+            application.close()
+
+            assertNotNull(actual = viewModel)
         }
     }
 
