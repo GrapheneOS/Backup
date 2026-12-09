@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import app.grapheneos.backup.ui.common.components.SmallActionHeight
 import app.grapheneos.backup.ui.common.components.keyboardFocusRing
 import app.grapheneos.backup.ui.core.BackupPreviewTheme
 import app.grapheneos.backup.ui.resources.Res
@@ -18,9 +19,6 @@ import app.grapheneos.backup.ui.resources.action_close
 import app.grapheneos.backup.ui.resources.p_access_check_cable
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-
-// The whole touch target rather than a 40dp container, so the focus ring keeps its offset.
-internal val SmallActionHeight = 48.dp
 
 @Composable
 internal fun DeclinedTextActions(

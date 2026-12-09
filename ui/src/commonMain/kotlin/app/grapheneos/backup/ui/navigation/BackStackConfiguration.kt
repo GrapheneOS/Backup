@@ -2,6 +2,7 @@ package app.grapheneos.backup.ui.navigation
 
 import androidx.navigation3.runtime.NavKey
 import androidx.savedstate.serialization.SavedStateConfiguration
+import app.grapheneos.backup.ui.choose.navigation.ChooseDataNavKey
 import app.grapheneos.backup.ui.connect.navigation.ConnectPhoneNavKey
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -18,6 +19,8 @@ internal val backStackConfiguration: SavedStateConfiguration = SavedStateConfigu
             subclassesOfSealed<BackupNavKey>()
 
             subclass(ConnectPhoneNavKey::class)
+
+            subclass(ChooseDataNavKey::class)
         }
     }
 }

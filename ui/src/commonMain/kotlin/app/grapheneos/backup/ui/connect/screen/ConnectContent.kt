@@ -1,7 +1,6 @@
 package app.grapheneos.backup.ui.connect.screen
 
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -16,8 +15,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import app.grapheneos.backup.source.d2d.data.model.PhoneId
 import app.grapheneos.backup.source.d2d.data.model.SourcePhone
-import app.grapheneos.backup.ui.common.components.HexagonIcon
 import app.grapheneos.backup.ui.common.components.IllustratedPanes
+import app.grapheneos.backup.ui.common.components.ProblemIcon
+import app.grapheneos.backup.ui.common.components.ProblemIconSize
 import app.grapheneos.backup.ui.common.components.ReadingStatus
 import app.grapheneos.backup.ui.common.components.ScreenFrame
 import app.grapheneos.backup.ui.common.icons.UsbIcon
@@ -45,8 +45,6 @@ import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.stringResource
 
 internal const val DECLINED_ICON_TAG = "declinedIcon"
-
-private val DeclinedIconSize = 64.dp
 
 private val ShortTextTopPadding = 8.dp
 
@@ -183,7 +181,7 @@ private fun ConnectionPanes(
         },
         // Large text in a short window drops the icon, then the pane margins, then the heading margin.
         shortTopPadding = ShortTextTopPadding,
-        leadingHeight = DeclinedIconSize,
+        leadingHeight = ProblemIconSize,
         leading = when (state) {
             is ConnectUiState.Declined -> declinedIcon
             else -> null
@@ -258,12 +256,9 @@ private fun ConnectionTitle(
 private fun DeclinedIcon(
     modifier: Modifier = Modifier,
 ) {
-    HexagonIcon(
+    ProblemIcon(
         icon = UsbIcon,
-        containerColor = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
         modifier = modifier
-            .size(DeclinedIconSize)
             .testTag(DECLINED_ICON_TAG),
     )
 }
