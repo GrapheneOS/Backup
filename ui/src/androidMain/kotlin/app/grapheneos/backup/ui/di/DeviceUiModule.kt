@@ -11,6 +11,9 @@ import app.grapheneos.backup.ui.choose.data.FreeSpaceSource
 import app.grapheneos.backup.ui.choose.data.FreeSpaceSourceImpl
 import app.grapheneos.backup.ui.choose.data.SelectionRepository
 import app.grapheneos.backup.ui.choose.data.SelectionRepositoryImpl
+import app.grapheneos.backup.ui.choose.screen.ChooseReducer
+import app.grapheneos.backup.ui.choose.screen.ChooseReducerImpl
+import app.grapheneos.backup.ui.choose.screen.ChooseViewModel
 import app.grapheneos.backup.ui.connect.screen.ConnectReducer
 import app.grapheneos.backup.ui.connect.screen.ConnectReducerImpl
 import app.grapheneos.backup.ui.connect.screen.ConnectViewModel
@@ -45,6 +48,18 @@ public val deviceUiModule: Module = module {
 
     // Each Choose screen gets its own selection; category screens will need to share it.
     factory<SelectionRepository> { SelectionRepositoryImpl() }
+
+    factory<ChooseReducer> { ChooseReducerImpl() }
+
+    viewModel {
+        ChooseViewModel(
+            inventorySource = get(),
+            freeSpaceSource = get(),
+            selectionRepository = get(),
+            reducer = get(),
+            mainDispatcher = get(qualifier = MainDispatcher),
+        )
+    }
 }
 
 // Counts the cache that the system can clear too, unlike StatFs.

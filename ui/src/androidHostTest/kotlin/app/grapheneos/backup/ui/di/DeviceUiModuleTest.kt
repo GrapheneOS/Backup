@@ -6,6 +6,7 @@ import android.os.storage.StorageManager
 import androidx.lifecycle.viewModelScope
 import app.grapheneos.backup.ui.choose.data.FreeSpaceSource
 import app.grapheneos.backup.ui.choose.data.SelectionRepository
+import app.grapheneos.backup.ui.choose.screen.ChooseViewModel
 import app.grapheneos.backup.ui.connect.screen.ConnectViewModel
 import app.grapheneos.backup.ui.testutil.runViewModelTest
 import kotlin.test.Test
@@ -71,6 +72,31 @@ internal class DeviceUiModuleTest {
         shadowOf(storageStatsManager).removeStorageDevice(StorageManager.UUID_DEFAULT)
 
         assertEquals(expected = emptyList(), actual = readFreeSpace())
+    }
+
+    @Test
+    fun deviceUiModule_addedToUiModule_resolvesChooseViewModel() {
+        runViewModelTest { dispatcher ->
+            val application = koinApplication {
+                modules(
+                    modules = listOf(
+                        uiModule,
+                        deviceUiModule,
+                        module {
+                            single<Context> { RuntimeEnvironment.getApplication() }
+
+                            single<CoroutineDispatcher>(qualifier = IoDispatcher) { dispatcher }
+                        },
+                    ),
+                )
+            }
+
+            val viewModel = application.koin.getOrNull<ChooseViewModel>()
+            viewModel?.viewModelScope?.cancel()
+            application.close()
+
+            assertNotNull(actual = viewModel)
+        }
     }
 
     @Test
