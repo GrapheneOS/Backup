@@ -1,10 +1,20 @@
 package app.grapheneos.backup.ui.di
 
+import android.app.usage.StorageStatsManager
+import android.content.Context
+import android.os.storage.StorageManager
+import app.grapheneos.backup.source.d2d.data.InventorySource
+import app.grapheneos.backup.source.d2d.data.InventorySourceImpl
 import app.grapheneos.backup.source.d2d.data.PhoneConnectionSource
 import app.grapheneos.backup.source.d2d.data.PhoneConnectionSourceImpl
+import app.grapheneos.backup.ui.choose.data.FreeSpaceSource
+import app.grapheneos.backup.ui.choose.data.FreeSpaceSourceImpl
+import app.grapheneos.backup.ui.choose.data.SelectionRepository
+import app.grapheneos.backup.ui.choose.data.SelectionRepositoryImpl
 import app.grapheneos.backup.ui.connect.screen.ConnectReducer
 import app.grapheneos.backup.ui.connect.screen.ConnectReducerImpl
 import app.grapheneos.backup.ui.connect.screen.ConnectViewModel
+import java.io.IOException
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -20,5 +30,28 @@ public val deviceUiModule: Module = module {
             reducer = get(),
             mainDispatcher = get(qualifier = MainDispatcher),
         )
+    }
+
+    single<FreeSpaceSource> {
+        val storageStatsManager = get<Context>().getSystemService(StorageStatsManager::class.java)
+
+        FreeSpaceSourceImpl(
+            ioDispatcher = get(qualifier = IoDispatcher),
+            readFreeSpace = { readFreeBytes(storageStatsManager = storageStatsManager) },
+        )
+    }
+
+    single<InventorySource> { InventorySourceImpl() }
+
+    // Each Choose screen gets its own selection; category screens will need to share it.
+    factory<SelectionRepository> { SelectionRepositoryImpl() }
+}
+
+// Counts the cache that the system can clear too, unlike StatFs.
+private fun readFreeBytes(storageStatsManager: StorageStatsManager): Long? {
+    return try {
+        storageStatsManager.getFreeBytes(StorageManager.UUID_DEFAULT)
+    } catch (_: IOException) {
+        null
     }
 }
