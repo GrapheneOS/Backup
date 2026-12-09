@@ -1,7 +1,15 @@
 package app.grapheneos.backup.ui.di
 
+import android.os.Environment
+import android.os.StatFs
+import app.grapheneos.backup.source.d2d.data.InventorySource
+import app.grapheneos.backup.source.d2d.data.InventorySourceImpl
 import app.grapheneos.backup.source.d2d.data.PhoneConnectionSource
 import app.grapheneos.backup.source.d2d.data.PhoneConnectionSourceImpl
+import app.grapheneos.backup.ui.choose.data.FreeSpaceSource
+import app.grapheneos.backup.ui.choose.data.FreeSpaceSourceImpl
+import app.grapheneos.backup.ui.choose.data.SelectionRepository
+import app.grapheneos.backup.ui.choose.data.SelectionRepositoryImpl
 import app.grapheneos.backup.ui.connect.screen.ConnectReducer
 import app.grapheneos.backup.ui.connect.screen.ConnectReducerImpl
 import app.grapheneos.backup.ui.connect.screen.ConnectViewModel
@@ -21,4 +29,16 @@ public val deviceUiModule: Module = module {
             mainDispatcher = get(qualifier = MainDispatcher),
         )
     }
+
+    single<FreeSpaceSource> {
+        FreeSpaceSourceImpl(
+            ioDispatcher = get(qualifier = IoDispatcher),
+            readFreeSpace = { StatFs(Environment.getDataDirectory().path).availableBytes },
+        )
+    }
+
+    single<InventorySource> { InventorySourceImpl() }
+
+    // Each Choose screen gets its own selection; category screens will need to share it.
+    factory<SelectionRepository> { SelectionRepositoryImpl() }
 }
