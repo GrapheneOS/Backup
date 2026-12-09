@@ -2,7 +2,7 @@ package app.grapheneos.backup.ui.start.navigation
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import app.grapheneos.backup.ui.connect.navigation.ConnectPhoneNavKey
+import app.grapheneos.backup.ui.connect.navigation.newConnectPhoneNavKey
 import app.grapheneos.backup.ui.navigation.BackupNavKey
 import app.grapheneos.backup.ui.navigation.LocalNavigator
 import app.grapheneos.backup.ui.navigation.currentWindowLayout
@@ -18,7 +18,7 @@ internal fun EntryProviderScope<NavKey>.deviceStartEntries() {
             onPhoneClick = {
                 navigator.push(
                     from = key,
-                    destination = ConnectPhoneNavKey,
+                    destination = newConnectPhoneNavKey(),
                 )
             },
             onComputerClick = {},

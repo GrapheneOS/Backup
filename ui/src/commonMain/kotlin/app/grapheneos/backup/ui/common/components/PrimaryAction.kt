@@ -26,6 +26,9 @@ import org.jetbrains.compose.resources.stringResource
 
 private val PrimaryActionHeight = ButtonDefaults.MediumContainerHeight
 
+// The whole touch target rather than a 40dp container, so the focus ring keeps its offset.
+internal val SmallActionHeight = 48.dp
+
 @Composable
 internal fun PrimaryAction(
     label: StringResource,
