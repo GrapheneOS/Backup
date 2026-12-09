@@ -6,16 +6,16 @@ import androidx.window.core.layout.WindowSizeClass
 
 /**
  * The layout a screen takes in the window: compact under 600dp wide, medium under 840dp and
- * expanded from 840dp. A window under 480dp high stays compact.
+ * expanded from 840dp. A window under 480dp high is expanded from 600dp wide.
  */
 internal enum class WindowLayout {
-    /** A phone: one column across the window. */
+    /** A phone in portrait: one column across the window. */
     Compact,
 
     /** A tablet in portrait or a foldable: one pane, centered. */
     Medium,
 
-    /** A tablet in landscape or a desktop window: two panes side by side. */
+    /** A tablet in landscape, a phone in landscape or a desktop window: two panes side by side. */
     Expanded,
 }
 
@@ -26,18 +26,30 @@ internal fun currentWindowLayout(): WindowLayout {
 }
 
 internal fun windowLayout(windowSizeClass: WindowSizeClass): WindowLayout {
-    val isExpanded = windowSizeClass.isAtLeastBreakpoint(
-        widthDpBreakpoint = WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND,
-        heightDpBreakpoint = WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND,
-    )
-    val isMedium = windowSizeClass.isAtLeastBreakpoint(
+    val isMediumWide = windowSizeClass.isWidthAtLeastBreakpoint(
         widthDpBreakpoint = WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND,
-        heightDpBreakpoint = WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND,
     )
+    val isExpandedWide = windowSizeClass.isWidthAtLeastBreakpoint(
+        widthDpBreakpoint = WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND,
+    )
+    val isShort = isShortWindow(windowSizeClass = windowSizeClass)
 
     return when {
-        isExpanded -> WindowLayout.Expanded
-        isMedium -> WindowLayout.Medium
-        else -> WindowLayout.Compact
+        !isMediumWide -> WindowLayout.Compact
+        // A phone in landscape has no height to stack a picture or a hero above the content.
+        isShort || isExpandedWide -> WindowLayout.Expanded
+        else -> WindowLayout.Medium
     }
+}
+
+/** Whether the current window is under 480dp high, as a phone in landscape. */
+@Composable
+internal fun currentWindowIsShort(): Boolean {
+    return isShortWindow(windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass)
+}
+
+internal fun isShortWindow(windowSizeClass: WindowSizeClass): Boolean {
+    return !windowSizeClass.isHeightAtLeastBreakpoint(
+        heightDpBreakpoint = WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND,
+    )
 }
