@@ -4,6 +4,8 @@
     <string name="app_name">Backup</string>
     <string name="action_continue">Continue</string>
     <string name="action_close">Close</string>
+    <string name="action_turn_on">Turn on</string>
+    <string name="action_turn_off">Turn off</string>
     <string name="label_this_device">This device</string>
     <string name="label_other_phone">Other phone</string>
     <string name="label_size_bytes">%1$s B</string>
@@ -11,6 +13,8 @@
     <string name="label_size_megabytes">%1$s MB</string>
     <string name="label_size_gigabytes">%1$s GB</string>
     <string name="label_size_terabytes">%1$s TB</string>
+    <string name="cd_state_on">On</string>
+    <string name="cd_state_off">Off</string>
 
     <!-- Start -->
     <string name="start_title_device">Where is your data now?</string>
@@ -48,6 +52,29 @@
     <string name="connect_picture_notfound">The other phone isn’t detected on the cable</string>
     <string name="connect_picture_permission">This device needs your permission</string>
     <string name="connect_picture_confirm">The other phone needs confirmation</string>
+
+    <!-- Choose data -->
+    <string name="choose_title_device">Choose what to copy</string>
+    <string name="choose_body">Turn off anything you don’t want to copy.</string>
+    <string name="choose_action_start">Start transfer</string>
+    <string name="choose_counting">Counting…</string>
+    <string name="choose_count_contacts">%1$s · %2$s</string>
+    <string name="choose_account_separator">,\u0020</string>
+    <string name="choose_count_messages_one">%1$s SMS · %2$s call</string>
+    <string name="choose_count_messages_other">%1$s SMS · %2$s calls</string>
+    <string name="choose_count_apps">%1$s · %2$s with data</string>
+    <string name="choose_count_photos">%1$s · %2$s</string>
+    <string name="choose_count_settings_one">Supported: %1$s group</string>
+    <string name="choose_count_settings_other">Supported: %1$s groups</string>
+    <string name="cat_contacts">Contacts</string>
+    <string name="cat_messages_calls">Messages &amp; calls</string>
+    <string name="cat_apps">Apps</string>
+    <string name="cat_photos">Photos &amp; videos</string>
+    <string name="cat_files">Files &amp; documents</string>
+    <string name="cat_settings">Settings</string>
+    <string name="storage_selected">%1$s selected</string>
+    <string name="storage_nothing">Nothing selected</string>
+    <string name="storage_free_device">%1$s free on this device</string>
 
     <!-- Problems: device -->
     <string name="p_access_title">No access to the other phone</string>
