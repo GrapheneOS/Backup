@@ -6,6 +6,11 @@
     <string name="action_close">Close</string>
     <string name="label_this_device">This device</string>
     <string name="label_other_phone">Other phone</string>
+    <string name="label_size_bytes">%1$s B</string>
+    <string name="label_size_kilobytes">%1$s kB</string>
+    <string name="label_size_megabytes">%1$s MB</string>
+    <string name="label_size_gigabytes">%1$s GB</string>
+    <string name="label_size_terabytes">%1$s TB</string>
 
     <!-- Start -->
     <string name="start_title_device">Where is your data now?</string>
