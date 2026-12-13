@@ -8,7 +8,11 @@ import app.grapheneos.backup.ui.choose.data.SelectionRepository
 import app.grapheneos.backup.ui.choose.data.SelectionRepositoryImpl
 import app.grapheneos.backup.ui.choose.data.freeSpaceReadings
 import app.grapheneos.backup.ui.choose.data.inventoryUpdates
+import app.grapheneos.backup.ui.choose.data.messagesInventory
+import app.grapheneos.backup.ui.choose.data.model.DataSelection
+import app.grapheneos.backup.ui.choose.screen.model.CategorySummary
 import app.grapheneos.backup.ui.choose.screen.model.ChooseUiState
+import app.grapheneos.backup.ui.choose.screen.model.MessagesCallsIncluded
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.sequentiallyReturns
 import dev.mokkery.every
@@ -22,6 +26,13 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+
+internal val smsOnlySummary = CategorySummary.MessagesCalls(
+    smsCount = messagesInventory.smsCount,
+    callCount = messagesInventory.callCount,
+    included = MessagesCallsIncluded.SMS,
+    sizeBytes = messagesInventory.smsBytes + messagesInventory.attachmentBytes,
+)
 
 internal fun createChooseViewModel(
     dispatcher: CoroutineDispatcher,
@@ -49,8 +60,20 @@ internal fun createChooseViewModel(
     )
 }
 
+internal fun selectionRepositoryOf(selection: ReceiveChannel<DataSelection>): SelectionRepository {
+    return mock<SelectionRepository> {
+        every { observeSelection() } returns selection.receiveAsFlow()
+    }
+}
+
 internal fun ChooseViewModel.choosing(): ChooseUiState.Choosing {
     return assertIs<ChooseUiState.Choosing>(value = uiState.value)
+}
+
+internal fun ChooseUiState.Choosing.messagesSummary(): CategorySummary? {
+    val row = categories.first { row -> row.category == DataCategory.MESSAGES_CALLS }
+
+    return row.summary
 }
 
 internal fun ChooseViewModel.switchOffEveryCategory() {

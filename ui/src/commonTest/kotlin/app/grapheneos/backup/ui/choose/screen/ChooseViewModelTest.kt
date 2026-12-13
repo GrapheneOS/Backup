@@ -10,6 +10,7 @@ import app.grapheneos.backup.ui.choose.data.inventoryUpdates
 import app.grapheneos.backup.ui.choose.data.photosInventory
 import app.grapheneos.backup.ui.choose.screen.model.CategorySummary
 import app.grapheneos.backup.ui.choose.screen.model.CategoryUiModel
+import app.grapheneos.backup.ui.choose.screen.model.MessagesCallsIncluded
 import app.grapheneos.backup.ui.choose.screen.model.StorageSelection
 import app.grapheneos.backup.ui.testutil.runViewModelTest
 import dev.mokkery.spy
@@ -98,6 +99,7 @@ internal class ChooseViewModelTest {
                     CategorySummary.MessagesCalls(
                         smsCount = 4_812,
                         callCount = 1_240,
+                        included = MessagesCallsIncluded.SMS_AND_CALLS,
                         sizeBytes = 2_000,
                     ),
                     CategorySummary.Apps(count = 3, withDataCount = 2, sizeBytes = 3_000),

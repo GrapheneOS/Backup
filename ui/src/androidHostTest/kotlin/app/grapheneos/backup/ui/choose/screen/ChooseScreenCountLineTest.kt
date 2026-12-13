@@ -9,6 +9,7 @@ import app.grapheneos.backup.source.d2d.data.model.DataCategory
 import app.grapheneos.backup.ui.choose.screen.model.CategorySummary
 import app.grapheneos.backup.ui.choose.screen.model.CategoryUiModel
 import app.grapheneos.backup.ui.choose.screen.model.ChooseUiState
+import app.grapheneos.backup.ui.choose.screen.model.MessagesCallsIncluded
 import app.grapheneos.backup.ui.resources.Res
 import app.grapheneos.backup.ui.resources.cat_contacts
 import app.grapheneos.backup.ui.resources.choose_counting
@@ -89,6 +90,7 @@ internal class ChooseScreenCountLineTest {
                 summary = CategorySummary.MessagesCalls(
                     smsCount = 4_812,
                     callCount = 1_240,
+                    included = MessagesCallsIncluded.SMS_AND_CALLS,
                     sizeBytes = 560_000_000,
                 ),
             )
@@ -99,6 +101,52 @@ internal class ChooseScreenCountLineTest {
             setChooseScreen(screenModel = screenModel)
 
             onNodeWithText("4,812 SMS · 1,240 calls").assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun countLine_messagesWithoutCalls_showsSmsOnly() {
+        runComposeUiTest {
+            val row = CategoryUiModel(
+                category = DataCategory.MESSAGES_CALLS,
+                checked = true,
+                summary = CategorySummary.MessagesCalls(
+                    smsCount = 4_812,
+                    callCount = 1_240,
+                    included = MessagesCallsIncluded.SMS,
+                    sizeBytes = 560_000_000,
+                ),
+            )
+            val screenModel = createChooseScreenModel(
+                initialUiState = stateShowing(row = row),
+            )
+
+            setChooseScreen(screenModel = screenModel)
+
+            onNodeWithText("4,812 SMS").assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun countLine_messagesWithoutSms_showsCallsOnly() {
+        runComposeUiTest {
+            val row = CategoryUiModel(
+                category = DataCategory.MESSAGES_CALLS,
+                checked = true,
+                summary = CategorySummary.MessagesCalls(
+                    smsCount = 4_812,
+                    callCount = 1_240,
+                    included = MessagesCallsIncluded.CALLS,
+                    sizeBytes = 560_000_000,
+                ),
+            )
+            val screenModel = createChooseScreenModel(
+                initialUiState = stateShowing(row = row),
+            )
+
+            setChooseScreen(screenModel = screenModel)
+
+            onNodeWithText("1,240 calls").assertIsDisplayed()
         }
     }
 
