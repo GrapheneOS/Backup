@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import app.grapheneos.backup.ui.common.icons.TouchAppIcon
 import app.grapheneos.backup.ui.core.BackupPreviewTheme
 import app.grapheneos.backup.ui.resources.Res
-import app.grapheneos.backup.ui.resources.label_old_phone
+import app.grapheneos.backup.ui.resources.label_other_phone
 import app.grapheneos.backup.ui.resources.label_this_device
 import org.jetbrains.compose.resources.stringResource
 
@@ -111,7 +111,7 @@ private fun IllustratedPhonePreview() {
                 active = false,
             )
             IllustratedPhone(
-                label = stringResource(Res.string.label_old_phone),
+                label = stringResource(Res.string.label_other_phone),
                 active = true,
                 confirm = true,
             )

@@ -7,6 +7,7 @@ import app.grapheneos.backup.ui.connect.screen.model.ConnectUiState
 import app.grapheneos.backup.ui.resources.Res
 import app.grapheneos.backup.ui.resources.connect_again_body_device
 import app.grapheneos.backup.ui.resources.connect_again_title
+import app.grapheneos.backup.ui.resources.connect_choose_body
 import app.grapheneos.backup.ui.resources.connect_confirm_status
 import app.grapheneos.backup.ui.resources.connect_notfound_cable
 import app.grapheneos.backup.ui.resources.connect_notfound_cable_sub
@@ -19,6 +20,7 @@ import app.grapheneos.backup.ui.resources.connect_step_cable_device
 import app.grapheneos.backup.ui.resources.connect_step_unlock_device
 import app.grapheneos.backup.ui.resources.p_access_body
 import kotlin.test.Test
+import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -27,6 +29,19 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w1280dp-h800dp-land")
 internal class ConnectScreenStateTest {
+    @Test
+    fun body_choose_countsPhones() {
+        runComposeUiTest {
+            val screenModel = createConnectScreenModel(initialUiState = choosing)
+            val phoneCount = choosing.phones.size
+
+            setConnectScreen(screenModel = screenModel)
+
+            onNodeWithText(getPluralString(Res.plurals.connect_choose_body, phoneCount, phoneCount))
+                .assertIsDisplayed()
+        }
+    }
+
     @Test
     fun steps_searching_showCableAndUnlock() {
         runComposeUiTest {

@@ -23,7 +23,7 @@ import app.grapheneos.backup.ui.resources.connect_picture_confirm
 import app.grapheneos.backup.ui.resources.connect_picture_notfound
 import app.grapheneos.backup.ui.resources.connect_picture_permission
 import app.grapheneos.backup.ui.resources.connect_picture_searching
-import app.grapheneos.backup.ui.resources.label_old_phone
+import app.grapheneos.backup.ui.resources.label_other_phone
 import app.grapheneos.backup.ui.resources.label_this_device
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -67,7 +67,7 @@ internal fun ConnectionPicture(
                     .padding(start = 12.dp, end = 12.dp, bottom = 24.dp),
             )
             IllustratedPhone(
-                label = stringResource(Res.string.label_old_phone),
+                label = stringResource(Res.string.label_other_phone),
                 active = look.senderActive,
                 confirm = look.confirm,
             )

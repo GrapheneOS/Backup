@@ -39,7 +39,6 @@ import app.grapheneos.backup.ui.resources.connect_choose_title
 import app.grapheneos.backup.ui.resources.connect_confirm_title
 import app.grapheneos.backup.ui.resources.connect_notfound_title
 import app.grapheneos.backup.ui.resources.connect_permission_title
-import app.grapheneos.backup.ui.resources.connect_reading_body
 import app.grapheneos.backup.ui.resources.connect_reading_hint
 import app.grapheneos.backup.ui.resources.connect_reading_title
 import app.grapheneos.backup.ui.resources.connect_title
@@ -106,7 +105,6 @@ internal fun ConnectContent(
             is ConnectUiState.Reading -> {
                 ReadingStatus(
                     title = Res.string.connect_reading_title,
-                    body = Res.string.connect_reading_body,
                     hint = Res.string.connect_reading_hint,
                 )
             }

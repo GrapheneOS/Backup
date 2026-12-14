@@ -136,7 +136,7 @@ internal class ConnectScreenPermissionTest {
     }
 
     @Test
-    fun title_connected_showsConfirmTitle() {
+    fun title_confirm_showsConfirmTitle() {
         runComposeUiTest {
             val screenModel = createConnectScreenModel(initialUiState = confirming)
 
@@ -147,7 +147,7 @@ internal class ConnectScreenPermissionTest {
     }
 
     @Test
-    fun picture_connected_namesOldPhone() {
+    fun picture_confirm_saysOtherPhoneNeedsConfirmation() {
         runComposeUiTest {
             val screenModel = createConnectScreenModel(initialUiState = confirming)
 
