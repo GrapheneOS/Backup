@@ -54,6 +54,36 @@ internal class NavigatorImplTest {
     }
 
     @Test
+    fun close_always_appliesReducerToBackStack() {
+        navigator.close(from = TestNavKey)
+
+        verify {
+            navigationReducer.close(
+                backStack = backStack,
+                from = TestNavKey,
+            )
+        }
+    }
+
+    @Test
+    fun replaceDownTo_always_appliesReducerToBackStack() {
+        navigator.replaceDownTo(
+            from = SecondTestNavKey,
+            bottom = TestNavKey,
+            destination = ReplacementTestNavKey,
+        )
+
+        verify {
+            navigationReducer.replaceDownTo(
+                backStack = backStack,
+                from = SecondTestNavKey,
+                bottom = TestNavKey,
+                destination = ReplacementTestNavKey,
+            )
+        }
+    }
+
+    @Test
     fun reset_always_appliesReducerToBackStack() {
         val destinations = listOf<NavKey>(BackupNavKey.Start, SecondTestNavKey)
 

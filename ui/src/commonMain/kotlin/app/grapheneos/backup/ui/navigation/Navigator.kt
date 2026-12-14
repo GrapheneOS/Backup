@@ -30,6 +30,24 @@ internal interface Navigator {
     )
 
     /**
+     * Closes [from] to show the screen below it. Does nothing when [from] isn't the screen shown,
+     * such as after a quick second tap on a Back button or when the event that calls this arrives
+     * just after the user pressed Back. Also does nothing when no screen is below it.
+     */
+    fun close(from: NavKey)
+
+    /**
+     * Shows [destination] instead of [from] and every screen below it down to [bottom]. Does
+     * nothing when [from] isn't the screen shown, in case the event that calls this arrives just
+     * after the user pressed Back, or when [bottom] isn't in the back stack.
+     */
+    fun replaceDownTo(
+        from: NavKey,
+        bottom: NavKey,
+        destination: NavKey,
+    )
+
+    /**
      * Replaces the whole back stack with [destinations], from the first to the one shown. An empty
      * list changes nothing.
      */
@@ -63,6 +81,26 @@ internal class NavigatorImpl(
         navigationReducer.replaceTop(
             backStack = backStack,
             from = from,
+            destination = destination,
+        )
+    }
+
+    override fun close(from: NavKey) {
+        navigationReducer.close(
+            backStack = backStack,
+            from = from,
+        )
+    }
+
+    override fun replaceDownTo(
+        from: NavKey,
+        bottom: NavKey,
+        destination: NavKey,
+    ) {
+        navigationReducer.replaceDownTo(
+            backStack = backStack,
+            from = from,
+            bottom = bottom,
             destination = destination,
         )
     }
