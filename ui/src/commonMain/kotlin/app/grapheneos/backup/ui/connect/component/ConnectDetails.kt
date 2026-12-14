@@ -102,7 +102,7 @@ internal fun ConnectDetails(
                 )
             }
 
-            is ConnectUiState.Connected -> {
+            is ConnectUiState.Confirm -> {
                 // TODO(design Q3): the note names the confirm button on the old phone, whose label
                 //  differs between Android versions and vendors.
                 Note(
@@ -116,6 +116,9 @@ internal fun ConnectDetails(
                         .padding(start = 20.dp),
                 )
             }
+
+            // The reading step replaces the panes, so it has no details.
+            is ConnectUiState.Reading -> Unit
         }
     }
 }

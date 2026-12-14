@@ -30,9 +30,13 @@ internal sealed interface ConnectUiState {
     ) : ConnectUiState
 
     @Immutable
-    data class Connected(
+    data class Confirm(
         val phone: SourcePhone,
-        val stage: TransferStage,
+    ) : ConnectUiState
+
+    @Immutable
+    data class Reading(
+        val phone: SourcePhone,
     ) : ConnectUiState
 
     @Immutable

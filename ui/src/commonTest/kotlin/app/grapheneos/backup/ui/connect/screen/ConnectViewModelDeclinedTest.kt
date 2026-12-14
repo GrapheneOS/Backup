@@ -7,6 +7,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.test.TestResult
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 
 internal class ConnectViewModelDeclinedTest {
@@ -58,7 +59,7 @@ internal class ConnectViewModelDeclinedTest {
     }
 
     @Test
-    fun onCheckCableClick_declinedThenReplugged_requestsPermissionForPhoneOnCable(): TestResult {
+    fun onCheckCableClick_otherPhonePlugged_requestsPermissionForPhoneOnCable(): TestResult {
         return runViewModelTest { dispatcher ->
             val events = phoneConnectionEvents()
             val viewModel = createConnectViewModel(dispatcher = dispatcher, events = events)
@@ -99,7 +100,7 @@ internal class ConnectViewModelDeclinedTest {
     }
 
     @Test
-    fun onCheckCableClick_readingDeclinedWithSeveralPhones_requestsReadingAgain(): TestResult {
+    fun onCheckCableClick_readingDeclinedWithSeveralPhones_waitsForDiscovery(): TestResult {
         return runViewModelTest { dispatcher ->
             val events = phoneConnectionEvents()
             val viewModel = createConnectViewModel(dispatcher = dispatcher, events = events)
@@ -116,7 +117,110 @@ internal class ConnectViewModelDeclinedTest {
             runCurrent()
             viewModel.onCheckCableClick()
 
-            assertEquals(expected = secondPhoneReadRequest, actual = viewModel.uiState.value)
+            assertEquals(expected = ConnectUiState.Searching, actual = viewModel.uiState.value)
+        }
+    }
+
+    @Test
+    fun onCheckCableClick_declinedPhoneOnCable_waitsForDiscovery(): TestResult {
+        return runViewModelTest { dispatcher ->
+            val events = phoneConnectionEvents()
+            val viewModel = createConnectViewModel(dispatcher = dispatcher, events = events)
+
+            events.send(PhoneConnectionEvent.Discovery(phones = listOf(firstPhone)))
+            events.send(PhoneConnectionEvent.PermissionResult(id = firstPhone.id, granted = false))
+            runCurrent()
+            viewModel.onCheckCableClick()
+
+            assertEquals(expected = ConnectUiState.Searching, actual = viewModel.uiState.value)
+        }
+    }
+
+    @Test
+    fun onCheckCableClick_declinedPhonePluggedAgain_requestsPermission(): TestResult {
+        return runViewModelTest { dispatcher ->
+            val events = phoneConnectionEvents()
+            val viewModel = createConnectViewModel(dispatcher = dispatcher, events = events)
+
+            events.send(PhoneConnectionEvent.Discovery(phones = listOf(firstPhone)))
+            events.send(PhoneConnectionEvent.PermissionResult(id = firstPhone.id, granted = false))
+            runCurrent()
+            viewModel.onCheckCableClick()
+            events.send(PhoneConnectionEvent.Discovery(phones = emptyList()))
+            events.send(PhoneConnectionEvent.Discovery(phones = listOf(firstPhone)))
+            runCurrent()
+
+            assertEquals(expected = firstPhoneConfirmRequest, actual = viewModel.uiState.value)
+        }
+    }
+
+    @Test
+    fun onCheckCableClick_declinedPhoneNeverPluggedAgain_showsNotFound(): TestResult {
+        return runViewModelTest { dispatcher ->
+            val events = phoneConnectionEvents()
+            val viewModel = createConnectViewModel(dispatcher = dispatcher, events = events)
+
+            events.send(PhoneConnectionEvent.Discovery(phones = listOf(firstPhone)))
+            events.send(PhoneConnectionEvent.PermissionResult(id = firstPhone.id, granted = false))
+            runCurrent()
+            viewModel.onCheckCableClick()
+            advanceTimeBy(SEARCH_TIMEOUT)
+            runCurrent()
+
+            assertEquals(expected = ConnectUiState.NotFound, actual = viewModel.uiState.value)
+        }
+    }
+
+    @Test
+    fun discovery_declinedPhoneUnpluggedAfterCheckCable_keepsSearching(): TestResult {
+        return runViewModelTest { dispatcher ->
+            val events = phoneConnectionEvents()
+            val viewModel = createConnectViewModel(dispatcher = dispatcher, events = events)
+
+            events.send(PhoneConnectionEvent.Discovery(phones = listOf(firstPhone)))
+            events.send(PhoneConnectionEvent.PermissionResult(id = firstPhone.id, granted = false))
+            runCurrent()
+            viewModel.onCheckCableClick()
+            events.send(PhoneConnectionEvent.Discovery(phones = emptyList()))
+            runCurrent()
+
+            assertEquals(expected = ConnectUiState.Searching, actual = viewModel.uiState.value)
+        }
+    }
+
+    @Test
+    fun onSearchAgainClick_checkCableTimedOut_requestsPermissionForPhoneOnCable(): TestResult {
+        return runViewModelTest { dispatcher ->
+            val events = phoneConnectionEvents()
+            val viewModel = createConnectViewModel(dispatcher = dispatcher, events = events)
+
+            events.send(PhoneConnectionEvent.Discovery(phones = listOf(firstPhone)))
+            events.send(PhoneConnectionEvent.PermissionResult(id = firstPhone.id, granted = false))
+            runCurrent()
+            viewModel.onCheckCableClick()
+            advanceTimeBy(SEARCH_TIMEOUT)
+            runCurrent()
+            viewModel.onSearchAgainClick()
+
+            assertEquals(expected = firstPhoneConfirmRequest, actual = viewModel.uiState.value)
+        }
+    }
+
+    @Test
+    fun discovery_declinedPhoneUnplugged_keepsDeclined(): TestResult {
+        return runViewModelTest { dispatcher ->
+            val events = phoneConnectionEvents()
+            val viewModel = createConnectViewModel(dispatcher = dispatcher, events = events)
+
+            events.send(PhoneConnectionEvent.Discovery(phones = listOf(firstPhone)))
+            events.send(PhoneConnectionEvent.PermissionResult(id = firstPhone.id, granted = false))
+            events.send(PhoneConnectionEvent.Discovery(phones = emptyList()))
+            runCurrent()
+
+            assertEquals(
+                expected = ConnectUiState.Declined(request = firstPhoneConfirmRequest),
+                actual = viewModel.uiState.value,
+            )
         }
     }
 }

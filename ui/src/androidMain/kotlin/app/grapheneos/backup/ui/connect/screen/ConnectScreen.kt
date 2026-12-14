@@ -116,9 +116,8 @@ private fun ConnectScreenDeclinedSizesPreview() {
 @Composable
 private fun ConnectScreenConfirmSizesPreview() {
     PreviewConnectScreen(
-        state = ConnectUiState.Connected(
+        state = ConnectUiState.Confirm(
             phone = PreviewPhone,
-            stage = TransferStage.Confirm,
         ),
     )
 }

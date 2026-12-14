@@ -10,10 +10,13 @@ import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.mock
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.flow.receiveAsFlow
+
+internal val SEARCH_TIMEOUT = 30.seconds
 
 internal val firstPhone = SourcePhone(id = PhoneId(value = "1"), name = "First phone")
 internal val secondPhone = SourcePhone(id = PhoneId(value = "2"), name = "Second phone")
@@ -63,6 +66,7 @@ internal fun createConnectViewModel(
 ): ConnectViewModel {
     return ConnectViewModel(
         phoneConnectionSource = source,
+        reducer = ConnectReducerImpl(),
         mainDispatcher = dispatcher,
     )
 }

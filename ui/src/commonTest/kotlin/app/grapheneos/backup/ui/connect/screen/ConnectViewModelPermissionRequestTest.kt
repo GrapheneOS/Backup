@@ -87,7 +87,7 @@ internal class ConnectViewModelPermissionRequestTest {
     }
 
     @Test
-    fun onCheckCableClick_declinedPhoneOnCable_asksPhoneForPermissionAgain(): TestResult {
+    fun onCheckCableClick_declinedPhoneOnCable_asksPhoneOnce(): TestResult {
         return runViewModelTest { dispatcher ->
             val events = phoneConnectionEvents()
             val source = createPhoneConnectionSource(events = events)
@@ -98,7 +98,7 @@ internal class ConnectViewModelPermissionRequestTest {
             runCurrent()
             viewModel.onCheckCableClick()
 
-            verify(VerifyMode.exactly(2)) { source.requestPermission(phoneId = firstPhone.id) }
+            verify(VerifyMode.exactly(1)) { source.requestPermission(phoneId = firstPhone.id) }
         }
     }
 

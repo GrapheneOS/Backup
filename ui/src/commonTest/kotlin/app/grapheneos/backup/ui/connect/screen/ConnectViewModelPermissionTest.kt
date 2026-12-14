@@ -4,7 +4,6 @@ import app.cash.turbine.test
 import app.grapheneos.backup.source.d2d.data.model.PhoneConnectionEvent
 import app.grapheneos.backup.ui.connect.screen.model.ConnectEffect
 import app.grapheneos.backup.ui.connect.screen.model.ConnectUiState
-import app.grapheneos.backup.ui.connect.screen.model.TransferStage
 import app.grapheneos.backup.ui.testutil.runViewModelTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -23,9 +22,8 @@ internal class ConnectViewModelPermissionTest {
             runCurrent()
 
             assertEquals(
-                expected = ConnectUiState.Connected(
+                expected = ConnectUiState.Confirm(
                     phone = firstPhone,
-                    stage = TransferStage.Confirm,
                 ),
                 actual = viewModel.uiState.value,
             )
@@ -104,9 +102,8 @@ internal class ConnectViewModelPermissionTest {
             runCurrent()
 
             assertEquals(
-                expected = ConnectUiState.Connected(
+                expected = ConnectUiState.Confirm(
                     phone = secondPhone,
-                    stage = TransferStage.Confirm,
                 ),
                 actual = viewModel.uiState.value,
             )
@@ -125,9 +122,8 @@ internal class ConnectViewModelPermissionTest {
             runCurrent()
 
             assertEquals(
-                expected = ConnectUiState.Connected(
+                expected = ConnectUiState.Reading(
                     phone = firstPhone,
-                    stage = TransferStage.Reading,
                 ),
                 actual = viewModel.uiState.value,
             )
@@ -146,9 +142,8 @@ internal class ConnectViewModelPermissionTest {
             runCurrent()
 
             assertEquals(
-                expected = ConnectUiState.Connected(
+                expected = ConnectUiState.Confirm(
                     phone = firstPhone,
-                    stage = TransferStage.Confirm,
                 ),
                 actual = viewModel.uiState.value,
             )

@@ -3,7 +3,6 @@ package app.grapheneos.backup.ui.connect.screen
 import androidx.compose.ui.test.ComposeUiTest
 import app.grapheneos.backup.ui.connect.screen.model.ConnectEffect
 import app.grapheneos.backup.ui.connect.screen.model.ConnectUiState
-import app.grapheneos.backup.ui.connect.screen.model.TransferStage
 import app.grapheneos.backup.ui.core.DeviceTheme
 import app.grapheneos.backup.ui.navigation.WindowLayout
 import io.mockk.every
@@ -21,14 +20,12 @@ internal val choosing = ConnectUiState.Choose(
 internal val declined = ConnectUiState.Declined(request = firstPhoneConfirmRequest)
 internal val accessAgain = ConnectUiState.AccessAgain(request = firstPhoneConfirmRequest)
 
-internal val confirming = ConnectUiState.Connected(
+internal val confirming = ConnectUiState.Confirm(
     phone = firstPhone,
-    stage = TransferStage.Confirm,
 )
 
-internal val reading = ConnectUiState.Connected(
+internal val reading = ConnectUiState.Reading(
     phone = firstPhone,
-    stage = TransferStage.Reading,
 )
 
 internal fun createConnectScreenModel(

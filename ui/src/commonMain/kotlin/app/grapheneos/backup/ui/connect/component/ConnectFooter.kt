@@ -111,7 +111,8 @@ internal fun ConnectFooter(
             }
 
             is ConnectUiState.Permission,
-            is ConnectUiState.Connected,
+            is ConnectUiState.Confirm,
+            is ConnectUiState.Reading,
             -> Unit
         }
     }
@@ -151,10 +152,16 @@ private fun ConnectUiState.footerPadding(besidePicture: Boolean): PaddingValues 
 
     return when (this) {
         is ConnectUiState.Permission,
-        is ConnectUiState.Connected,
+        is ConnectUiState.Confirm,
+        is ConnectUiState.Reading,
         -> NoPadding
 
-        else -> actionPadding
+        ConnectUiState.Searching,
+        ConnectUiState.NotFound,
+        is ConnectUiState.Choose,
+        is ConnectUiState.Declined,
+        is ConnectUiState.AccessAgain,
+        -> actionPadding
     }
 }
 
