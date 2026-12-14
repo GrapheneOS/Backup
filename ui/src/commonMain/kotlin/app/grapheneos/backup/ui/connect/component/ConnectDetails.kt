@@ -47,6 +47,7 @@ import app.grapheneos.backup.ui.resources.connect_step_cable_device
 import app.grapheneos.backup.ui.resources.connect_step_unlock_device
 import app.grapheneos.backup.ui.resources.p_access_body
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val CHECKLIST_ITEM_COUNT = 3
@@ -103,7 +104,7 @@ internal fun ConnectDetails(
             }
 
             is ConnectUiState.Confirm -> {
-                // TODO(design Q3): the note names the confirm button on the old phone, whose label
+                // TODO(design Q3): the note names the confirm button on the other phone, whose label
                 //  differs between Android versions and vendors.
                 Note(
                     icon = TouchAppIcon,
@@ -210,12 +211,14 @@ private fun PhoneList(
     onPhoneClick: (SourcePhone) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val phoneCount = state.phones.size
+
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
-            text = stringResource(Res.string.connect_choose_body, state.phones.size),
+            text = pluralStringResource(Res.plurals.connect_choose_body, phoneCount, phoneCount),
         )
         Column(
             modifier = Modifier
@@ -226,7 +229,7 @@ private fun PhoneList(
                 PhoneOption(
                     phone = phone,
                     selected = state.selected.id == phone.id,
-                    shapes = segmentedListItemShapes(index = index, count = state.phones.size),
+                    shapes = segmentedListItemShapes(index = index, count = phoneCount),
                     onClick = { onPhoneClick(phone) },
                 )
             }

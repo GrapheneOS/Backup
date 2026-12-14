@@ -20,7 +20,6 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import app.grapheneos.backup.ui.core.BackupPreviewTheme
 import app.grapheneos.backup.ui.resources.Res
-import app.grapheneos.backup.ui.resources.connect_reading_body
 import app.grapheneos.backup.ui.resources.connect_reading_hint
 import app.grapheneos.backup.ui.resources.connect_reading_title
 import org.jetbrains.compose.resources.StringResource
@@ -30,7 +29,6 @@ import org.jetbrains.compose.resources.stringResource
 internal fun ReadingStatus(
     title: StringResource,
     modifier: Modifier = Modifier,
-    body: StringResource? = null,
     hint: StringResource? = null,
 ) {
     Column(
@@ -61,14 +59,6 @@ internal fun ReadingStatus(
             )
         }
 
-        if (body != null) {
-            Text(
-                text = stringResource(body),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-        }
-
         if (hint != null) {
             Text(
                 text = stringResource(hint),
@@ -86,7 +76,6 @@ private fun ReadingStatusPreview() {
     BackupPreviewTheme {
         ReadingStatus(
             title = Res.string.connect_reading_title,
-            body = Res.string.connect_reading_body,
             hint = Res.string.connect_reading_hint,
         )
     }
