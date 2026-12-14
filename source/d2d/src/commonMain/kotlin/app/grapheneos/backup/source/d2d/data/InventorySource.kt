@@ -10,6 +10,11 @@ public interface InventorySource {
     /**
      * Lists every category counted so far; a missing one is still being counted.
      *
+     * The flow stays open after every category is counted. Collectors that overlap share one
+     * reading of the other phone: one that starts while another is collecting, even after every
+     * category is counted, gets the latest list at once instead of reading the phone again. A
+     * failure reaches every collector, and collecting again after a failure starts a new reading.
+     *
      * @throws PhoneDisconnectedException when no other phone is connected, as after the app restarts.
      * @throws InventoryReadException when the other phone is connected but its data can't be read, or
      *   it sent a folder path that [FolderPath] rejects.
