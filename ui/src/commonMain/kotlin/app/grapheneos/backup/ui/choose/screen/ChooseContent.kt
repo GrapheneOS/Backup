@@ -221,7 +221,7 @@ private fun ChoosingPanes(
         }
 
         else -> {
-            // The list-detail layout of wide windows will be added with the category screens.
+            // Until wide windows get the list-detail layout, a category opens full screen.
             IllustratedPanes(
                 layout = layout,
                 contentPadding = arrangement.textPadding,
