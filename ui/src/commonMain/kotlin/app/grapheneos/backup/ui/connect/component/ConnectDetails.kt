@@ -109,6 +109,8 @@ internal fun ConnectDetails(
                 Note(
                     icon = TouchAppIcon,
                     title = Res.string.connect_confirm_note,
+                    modifier = Modifier
+                        .fillMaxWidth(),
                 )
                 // Indented like the icon inside the note, so the loader lines up with it.
                 WaitingStatus(
@@ -135,18 +137,27 @@ private fun PhoneNotFoundChecklist(
         ChecklistItem(
             icon = CableIcon,
             title = Res.string.connect_notfound_cable,
-            shapes = segmentedListItemShapes(index = 0, count = CHECKLIST_ITEM_COUNT),
+            shapes = segmentedListItemShapes(
+                index = 0,
+                count = CHECKLIST_ITEM_COUNT,
+            ),
             detail = Res.string.connect_notfound_cable_sub,
         )
         ChecklistItem(
             icon = LockOpenIcon,
             title = Res.string.connect_notfound_unlock,
-            shapes = segmentedListItemShapes(index = 1, count = CHECKLIST_ITEM_COUNT),
+            shapes = segmentedListItemShapes(
+                index = 1,
+                count = CHECKLIST_ITEM_COUNT,
+            ),
         )
         ChecklistItem(
             icon = UsbIcon,
             title = Res.string.connect_notfound_port,
-            shapes = segmentedListItemShapes(index = 2, count = CHECKLIST_ITEM_COUNT),
+            shapes = segmentedListItemShapes(
+                index = 2,
+                count = CHECKLIST_ITEM_COUNT,
+            ),
         )
     }
 }
@@ -229,7 +240,10 @@ private fun PhoneList(
                 PhoneOption(
                     phone = phone,
                     selected = state.selected.id == phone.id,
-                    shapes = segmentedListItemShapes(index = index, count = phoneCount),
+                    shapes = segmentedListItemShapes(
+                        index = index,
+                        count = phoneCount,
+                    ),
                     onClick = { onPhoneClick(phone) },
                 )
             }

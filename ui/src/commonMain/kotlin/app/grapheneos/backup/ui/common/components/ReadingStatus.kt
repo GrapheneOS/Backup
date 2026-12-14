@@ -49,9 +49,7 @@ internal fun ReadingStatus(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            ConnectionLoader(
-                contained = true,
-            )
+            ContainedConnectionLoader()
             Text(
                 text = stringResource(title),
                 style = MaterialTheme.typography.headlineMediumEmphasized,

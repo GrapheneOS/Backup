@@ -4,8 +4,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,7 +23,7 @@ import app.grapheneos.backup.ui.resources.action_continue
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-private val PrimaryActionMinHeight = 56.dp
+private val PrimaryActionHeight = ButtonDefaults.MediumContainerHeight
 
 @Composable
 internal fun PrimaryAction(
@@ -33,22 +36,34 @@ internal fun PrimaryAction(
     Button(
         onClick = onClick,
         modifier = modifier
-            .heightIn(min = PrimaryActionMinHeight),
+            .heightIn(min = PrimaryActionHeight)
+            .keyboardFocusRing(
+                shape = CircleShape,
+            ),
         enabled = enabled,
+        contentPadding = ButtonDefaults.contentPaddingFor(
+            buttonHeight = PrimaryActionHeight,
+            hasStartIcon = icon != null,
+        ),
     ) {
         if (icon != null) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
+                modifier = Modifier
+                    .size(ButtonDefaults.iconSizeFor(buttonHeight = PrimaryActionHeight)),
             )
             Spacer(
                 modifier = Modifier
-                    .width(8.dp),
+                    .width(ButtonDefaults.iconSpacingFor(buttonHeight = PrimaryActionHeight)),
             )
         }
 
         Text(
             text = stringResource(label),
+            style = ButtonDefaults.textStyleFor(
+                buttonHeight = PrimaryActionHeight,
+            ),
         )
     }
 }
