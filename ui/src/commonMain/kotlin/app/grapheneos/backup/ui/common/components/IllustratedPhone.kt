@@ -29,7 +29,10 @@ import org.jetbrains.compose.resources.stringResource
 private val PhoneSize = DpSize(width = 76.dp, height = 140.dp)
 private val PhoneCornerRadius = 16.dp
 private val PhoneOutlineWidth = 2.dp
+
 private val ActiveRingWidth = 4.dp
+private val ActiveRingInset = 7.dp
+private val ActiveRingCornerRadius = PhoneCornerRadius + ActiveRingInset
 
 @Composable
 internal fun IllustratedPhone(
@@ -45,7 +48,7 @@ internal fun IllustratedPhone(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        val shape = RoundedCornerShape(PhoneCornerRadius)
+        val shape = RoundedCornerShape(size = PhoneCornerRadius)
 
         Box(
             modifier = Modifier
@@ -57,14 +60,14 @@ internal fun IllustratedPhone(
                                 .border(
                                     width = ActiveRingWidth,
                                     color = colors.primary,
-                                    shape = shape,
+                                    shape = RoundedCornerShape(size = ActiveRingCornerRadius),
                                 )
                         }
 
                         else -> Modifier
                     },
                 )
-                .padding(7.dp)
+                .padding(ActiveRingInset)
                 .background(
                     color = when {
                         active -> colors.primaryContainer
