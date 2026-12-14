@@ -2,7 +2,9 @@ package app.grapheneos.backup.ui.common.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -25,17 +27,33 @@ import app.grapheneos.backup.ui.resources.connect_reading_title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
+private val RegularPadding = PaddingValues(all = 24.dp)
+
+// Both leave room for the title in a small window with large text.
+private val CompactLoaderSize = 72.dp
+private val CompactPadding = PaddingValues(all = 8.dp)
+
 @Composable
 internal fun ReadingStatus(
     title: StringResource,
     modifier: Modifier = Modifier,
     hint: StringResource? = null,
+    compact: Boolean = false,
 ) {
+    val loaderModifier = when {
+        compact -> Modifier.size(CompactLoaderSize)
+        else -> Modifier
+    }
+    val contentPadding = when {
+        compact -> CompactPadding
+        else -> RegularPadding
+    }
+
     Column(
         modifier = modifier
             .widthIn(max = SinglePaneMaxWidth)
             .verticalScroll(rememberScrollState())
-            .padding(24.dp),
+            .padding(paddingValues = contentPadding),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -49,7 +67,9 @@ internal fun ReadingStatus(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            ContainedConnectionLoader()
+            ContainedConnectionLoader(
+                modifier = loaderModifier,
+            )
             Text(
                 text = stringResource(title),
                 style = MaterialTheme.typography.headlineMediumEmphasized,
@@ -75,6 +95,18 @@ private fun ReadingStatusPreview() {
         ReadingStatus(
             title = Res.string.connect_reading_title,
             hint = Res.string.connect_reading_hint,
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun ReadingStatusCompactPreview() {
+    BackupPreviewTheme {
+        ReadingStatus(
+            title = Res.string.connect_reading_title,
+            hint = Res.string.connect_reading_hint,
+            compact = true,
         )
     }
 }

@@ -1,12 +1,16 @@
 package app.grapheneos.backup.ui.connect.screen
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
+import app.grapheneos.backup.ui.navigation.compactLayout
 import app.grapheneos.backup.ui.resources.Res
-import app.grapheneos.backup.ui.resources.cd_close
+import app.grapheneos.backup.ui.resources.action_close
 import app.grapheneos.backup.ui.resources.connect_action_allow_again
 import app.grapheneos.backup.ui.resources.connect_confirm_title
 import app.grapheneos.backup.ui.resources.connect_permission_title
@@ -59,11 +63,33 @@ internal class ConnectScreenPermissionTest {
                 onCloseClick = { closed = true },
             )
 
-            onNodeWithContentDescription(getString(Res.string.cd_close)).performClick()
+            onNodeWithText(getString(Res.string.action_close)).performClick()
 
             runOnIdle {
                 assertTrue(actual = closed)
             }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h880dp-port")
+    fun declinedActions_onPhone_stayInsideWindow() {
+        runComposeUiTest {
+            val screenModel = createConnectScreenModel(initialUiState = declined)
+
+            setConnectScreen(
+                screenModel = screenModel,
+                layout = compactLayout,
+            )
+
+            val close = onNodeWithText(getString(Res.string.action_close))
+                .getUnclippedBoundsInRoot()
+            val allowAgain = onNodeWithText(getString(Res.string.connect_action_allow_again))
+                .getUnclippedBoundsInRoot()
+            val windowRight = onRoot().getUnclippedBoundsInRoot().right
+
+            assertTrue(actual = close.left >= 24.dp)
+            assertTrue(actual = allowAgain.right <= windowRight - 24.dp)
         }
     }
 
@@ -86,7 +112,7 @@ internal class ConnectScreenPermissionTest {
 
             setConnectScreen(screenModel = screenModel)
 
-            onNodeWithContentDescription(getString(Res.string.cd_close)).assertDoesNotExist()
+            onNodeWithText(getString(Res.string.action_close)).assertDoesNotExist()
         }
     }
 

@@ -1,38 +1,36 @@
 package app.grapheneos.backup.ui.connect.screen
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import app.grapheneos.backup.source.d2d.data.model.PhoneId
 import app.grapheneos.backup.source.d2d.data.model.SourcePhone
-import app.grapheneos.backup.ui.common.components.CloseButton
 import app.grapheneos.backup.ui.common.components.HexagonIcon
 import app.grapheneos.backup.ui.common.components.IllustratedPanes
 import app.grapheneos.backup.ui.common.components.ReadingStatus
 import app.grapheneos.backup.ui.common.components.ScreenFrame
-import app.grapheneos.backup.ui.common.components.SinglePaneMaxWidth
 import app.grapheneos.backup.ui.common.icons.UsbIcon
 import app.grapheneos.backup.ui.connect.component.ConnectDetails
 import app.grapheneos.backup.ui.connect.component.ConnectFooter
 import app.grapheneos.backup.ui.connect.component.ConnectionPicture
 import app.grapheneos.backup.ui.connect.screen.model.ConnectUiState
 import app.grapheneos.backup.ui.connect.screen.model.TransferStage
+import app.grapheneos.backup.ui.connect.screen.model.pictureLook
 import app.grapheneos.backup.ui.core.BackupPreviewTheme
+import app.grapheneos.backup.ui.core.PreviewPhoneWindow
+import app.grapheneos.backup.ui.navigation.WindowLayout
+import app.grapheneos.backup.ui.navigation.WindowWidthClass
 import app.grapheneos.backup.ui.resources.Res
 import app.grapheneos.backup.ui.resources.connect_again_title
 import app.grapheneos.backup.ui.resources.connect_choose_title
@@ -50,11 +48,9 @@ internal const val DECLINED_ICON_TAG = "declinedIcon"
 
 private val DeclinedIconSize = 64.dp
 
-private val CloseButtonInset = 4.dp
-private val CloseButtonSize = 48.dp
-private val CloseButtonEnd = CloseButtonInset + CloseButtonSize
+private val ShortTextTopPadding = 8.dp
 
-private val PreviewWindowSize = DpSize(width = 412.dp, height = 880.dp)
+private val ShortTextPadding = PaddingValues(top = ShortTextTopPadding, bottom = 16.dp)
 
 private val PreviewPhones = persistentListOf(
     SourcePhone(
@@ -69,6 +65,11 @@ private val PreviewPhones = persistentListOf(
     ),
 )
 
+private val PreviewLayout = WindowLayout(
+    widthClass = WindowWidthClass.Compact,
+    short = false,
+)
+
 private val PreviewPermission = ConnectUiState.Permission(
     phone = PreviewPhones.first(),
     next = TransferStage.Confirm,
@@ -77,8 +78,7 @@ private val PreviewPermission = ConnectUiState.Permission(
 @Composable
 internal fun ConnectContent(
     state: ConnectUiState,
-    expanded: Boolean,
-    short: Boolean,
+    layout: WindowLayout,
     onCloseClick: () -> Unit,
     onPhoneClick: (SourcePhone) -> Unit,
     onContinueClick: () -> Unit,
@@ -90,30 +90,20 @@ internal fun ConnectContent(
     ScreenFrame(
         modifier = modifier,
     ) {
-        // Close comes first so keyboard focus reaches it first; zIndex keeps it above scrolled content.
-        if (state is ConnectUiState.Declined) {
-            CloseButton(
-                onClick = onCloseClick,
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .zIndex(1f)
-                    .padding(horizontal = CloseButtonInset, vertical = 8.dp),
-            )
-        }
-
         when (state) {
             is ConnectUiState.Reading -> {
                 ReadingStatus(
                     title = Res.string.connect_reading_title,
                     hint = Res.string.connect_reading_hint,
+                    compact = layout.isSmall(),
                 )
             }
 
             else -> {
                 ConnectionPanes(
                     state = state,
-                    expanded = expanded,
-                    short = short,
+                    layout = layout,
+                    onCloseClick = onCloseClick,
                     onPhoneClick = onPhoneClick,
                     onContinueClick = onContinueClick,
                     onSearchAgainClick = onSearchAgainClick,
@@ -128,8 +118,8 @@ internal fun ConnectContent(
 @Composable
 private fun ConnectionPanes(
     state: ConnectUiState,
-    expanded: Boolean,
-    short: Boolean,
+    layout: WindowLayout,
+    onCloseClick: () -> Unit,
     onPhoneClick: (SourcePhone) -> Unit,
     onContinueClick: () -> Unit,
     onSearchAgainClick: () -> Unit,
@@ -137,84 +127,109 @@ private fun ConnectionPanes(
     onAllowAgainClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val hasPicture = state.hasPicture()
-    val besidePicture = expanded && hasPicture
-    val headingStyle = when {
-        besidePicture -> MaterialTheme.typography.headlineMediumEmphasized
-        else -> MaterialTheme.typography.headlineLargeEmphasized
-    }
-    val picture = @Composable { pictureModifier: Modifier ->
-        ConnectionPicture(
-            state = state,
-            modifier = pictureModifier,
-        )
-    }
-
-    BoxWithConstraints(
-        modifier = modifier,
-    ) {
-        // The single pane is centred, so only a narrow window starts its text under Close.
-        val textStart = (maxWidth - SinglePaneMaxWidth) / 2 + 24.dp
-        val textUnderClose = state is ConnectUiState.Declined && textStart < CloseButtonEnd
-        // A tall window keeps room for Close in every state, so the heading stays put between them.
-        val singlePaneTopPadding = when {
-            !short -> 72.dp
-            textUnderClose -> 64.dp
-            else -> 8.dp
+    val look = state.pictureLook()
+    val besidePicture = look != null && layout.widthClass == WindowWidthClass.Expanded
+    val picture = look?.let { pictureLook ->
+        @Composable {
+            ConnectionPicture(
+                look = pictureLook,
+            )
         }
+    }
+    val declinedIcon = @Composable {
+        DeclinedIcon()
+    }
+    // Each step opens at its top.
+    val scrollState = key(state::class) {
+        rememberScrollState()
+    }
 
-        IllustratedPanes(
-            expanded = expanded,
-            short = short,
-            heading = {
-                ConnectionHeading(
-                    state = state,
-                    style = headingStyle,
-                )
-            },
-            details = {
-                ConnectDetails(
-                    state = state,
-                    onPhoneClick = onPhoneClick,
-                )
-            },
-            picture = picture.takeIf { hasPicture },
-            footer = {
-                ConnectFooter(
-                    state = state,
-                    expanded = expanded,
-                    besidePicture = besidePicture,
-                    onContinueClick = onContinueClick,
-                    onSearchAgainClick = onSearchAgainClick,
-                    onCheckCableClick = onCheckCableClick,
-                    onAllowAgainClick = onAllowAgainClick,
-                )
-            },
-            singlePaneTopPadding = singlePaneTopPadding,
-        )
+    IllustratedPanes(
+        layout = layout,
+        contentPadding = layout.textPadding(besidePicture = besidePicture),
+        scrollState = scrollState,
+        heading = {
+            ConnectionTitle(
+                state = state,
+                layout = layout,
+                besidePicture = besidePicture,
+            )
+        },
+        details = {
+            // A small window keeps only Allow access again below, so the heading stays in view.
+            ConnectDetails(
+                state = state,
+                declinedTextActions = layout.isSmall(),
+                onPhoneClick = onPhoneClick,
+                onCloseClick = onCloseClick,
+                onCheckCableClick = onCheckCableClick,
+            )
+        },
+        modifier = modifier,
+        picture = picture,
+        footer = {
+            ConnectFooter(
+                state = state,
+                stretchActions = layout.widthClass == WindowWidthClass.Compact,
+                smallActions = layout.short && !besidePicture,
+                declinedTextActions = !layout.isSmall(),
+                contentPadding = layout.footerPadding(besidePicture = besidePicture),
+                onCloseClick = onCloseClick,
+                onContinueClick = onContinueClick,
+                onSearchAgainClick = onSearchAgainClick,
+                onCheckCableClick = onCheckCableClick,
+                onAllowAgainClick = onAllowAgainClick,
+            )
+        },
+        // Large text in a short window drops the icon, then the pane margins, then the heading margin.
+        shortTopPadding = ShortTextTopPadding,
+        leadingHeight = DeclinedIconSize,
+        leading = when (state) {
+            is ConnectUiState.Declined -> declinedIcon
+            else -> null
+        },
+    )
+}
+
+private fun Typography.headingStyle(layout: WindowLayout, besidePicture: Boolean): TextStyle {
+    return when {
+        besidePicture -> headlineMediumEmphasized
+        layout.isSmall() -> headlineSmallEmphasized
+        else -> headlineLargeEmphasized
     }
 }
 
-private fun ConnectUiState.hasPicture(): Boolean {
-    return when (this) {
-        is ConnectUiState.Choose,
-        is ConnectUiState.Declined,
-        -> false
+// A window narrower and lower than a phone in landscape, such as one half of a split screen.
+private fun WindowLayout.isSmall(): Boolean {
+    return short && widthClass == WindowWidthClass.Compact
+}
 
-        ConnectUiState.Searching,
-        ConnectUiState.NotFound,
-        is ConnectUiState.Permission,
-        is ConnectUiState.Confirm,
-        is ConnectUiState.Reading,
-        is ConnectUiState.AccessAgain,
-        -> true
+private fun WindowLayout.textPadding(besidePicture: Boolean): PaddingValues {
+    return when {
+        // A phone in landscape can't spare the room a tablet keeps above the heading.
+        short -> ShortTextPadding
+        besidePicture -> PaddingValues(top = 56.dp, bottom = 16.dp)
+        widthClass == WindowWidthClass.Medium -> PaddingValues(top = 24.dp, bottom = 16.dp)
+        else -> PaddingValues(top = 72.dp, bottom = 16.dp)
+    }
+}
+
+private fun WindowLayout.footerPadding(besidePicture: Boolean): PaddingValues {
+    return when {
+        // TwoPanes keeps a margin under the pane, so the action ends level with the picture.
+        besidePicture -> PaddingValues(top = 12.dp)
+        // One pane in a short window shares its height between the heading and the actions.
+        short -> PaddingValues(top = 4.dp, bottom = 8.dp)
+        widthClass == WindowWidthClass.Medium -> PaddingValues(top = 12.dp, bottom = 24.dp)
+        else -> PaddingValues(top = 12.dp, bottom = 28.dp)
     }
 }
 
 @Composable
-private fun ConnectionHeading(
+private fun ConnectionTitle(
     state: ConnectUiState,
-    style: TextStyle,
+    layout: WindowLayout,
+    besidePicture: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val title = when (state) {
@@ -228,31 +243,32 @@ private fun ConnectionHeading(
         is ConnectUiState.Declined -> Res.string.p_access_title
     }
 
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        if (state is ConnectUiState.Declined) {
-            HexagonIcon(
-                icon = UsbIcon,
-                containerColor = MaterialTheme.colorScheme.errorContainer,
-                contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                modifier = Modifier
-                    .size(DeclinedIconSize)
-                    .testTag(DECLINED_ICON_TAG),
-            )
-        }
-
-        Text(
-            text = stringResource(title),
-            modifier = Modifier
-                .semantics { heading() },
-            style = style,
-        )
-    }
+    Text(
+        text = stringResource(title),
+        modifier = modifier
+            .semantics { heading() },
+        style = MaterialTheme.typography.headingStyle(
+            layout = layout,
+            besidePicture = besidePicture,
+        ),
+    )
 }
 
-@PreviewLightDark
+@Composable
+private fun DeclinedIcon(
+    modifier: Modifier = Modifier,
+) {
+    HexagonIcon(
+        icon = UsbIcon,
+        containerColor = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        modifier = modifier
+            .size(DeclinedIconSize)
+            .testTag(DECLINED_ICON_TAG),
+    )
+}
+
+@PreviewPhoneWindow
 @Composable
 private fun ConnectContentSearchingPreview() {
     PreviewConnectContent(
@@ -260,7 +276,7 @@ private fun ConnectContentSearchingPreview() {
     )
 }
 
-@PreviewLightDark
+@PreviewPhoneWindow
 @Composable
 private fun ConnectContentNotFoundPreview() {
     PreviewConnectContent(
@@ -268,7 +284,7 @@ private fun ConnectContentNotFoundPreview() {
     )
 }
 
-@PreviewLightDark
+@PreviewPhoneWindow
 @Composable
 private fun ConnectContentChoosePreview() {
     PreviewConnectContent(
@@ -279,7 +295,7 @@ private fun ConnectContentChoosePreview() {
     )
 }
 
-@PreviewLightDark
+@PreviewPhoneWindow
 @Composable
 private fun ConnectContentPermissionPreview() {
     PreviewConnectContent(
@@ -287,7 +303,7 @@ private fun ConnectContentPermissionPreview() {
     )
 }
 
-@PreviewLightDark
+@PreviewPhoneWindow
 @Composable
 private fun ConnectContentDeclinedPreview() {
     PreviewConnectContent(
@@ -297,7 +313,7 @@ private fun ConnectContentDeclinedPreview() {
     )
 }
 
-@PreviewLightDark
+@PreviewPhoneWindow
 @Composable
 private fun ConnectContentConfirmPreview() {
     PreviewConnectContent(
@@ -307,7 +323,7 @@ private fun ConnectContentConfirmPreview() {
     )
 }
 
-@PreviewLightDark
+@PreviewPhoneWindow
 @Composable
 private fun ConnectContentReadingPreview() {
     PreviewConnectContent(
@@ -317,7 +333,7 @@ private fun ConnectContentReadingPreview() {
     )
 }
 
-@PreviewLightDark
+@PreviewPhoneWindow
 @Composable
 private fun ConnectContentAccessAgainPreview() {
     PreviewConnectContent(
@@ -333,13 +349,11 @@ private fun PreviewConnectContent(
     modifier: Modifier = Modifier,
 ) {
     BackupPreviewTheme(
-        modifier = modifier
-            .size(PreviewWindowSize),
+        modifier = modifier,
     ) {
         ConnectContent(
             state = state,
-            expanded = false,
-            short = false,
+            layout = PreviewLayout,
             onCloseClick = {},
             onPhoneClick = {},
             onContinueClick = {},

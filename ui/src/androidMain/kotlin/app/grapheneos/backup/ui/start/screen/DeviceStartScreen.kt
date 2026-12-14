@@ -1,7 +1,9 @@
 package app.grapheneos.backup.ui.start.screen
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -16,10 +18,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.grapheneos.backup.ui.common.components.FittedColumn
 import app.grapheneos.backup.ui.common.components.HexagonIcon
 import app.grapheneos.backup.ui.common.components.Pane
 import app.grapheneos.backup.ui.common.components.ScreenFrame
+import app.grapheneos.backup.ui.common.components.ShortTwoPanesPadding
 import app.grapheneos.backup.ui.common.components.SinglePaneMaxWidth
 import app.grapheneos.backup.ui.common.components.TwoPanes
 import app.grapheneos.backup.ui.common.icons.InstallMobileIcon
@@ -27,6 +32,7 @@ import app.grapheneos.backup.ui.core.BackupPreviewTheme
 import app.grapheneos.backup.ui.core.DeviceTheme
 import app.grapheneos.backup.ui.core.PreviewDeviceSizes
 import app.grapheneos.backup.ui.navigation.WindowLayout
+import app.grapheneos.backup.ui.navigation.WindowWidthClass
 import app.grapheneos.backup.ui.navigation.currentWindowLayout
 import app.grapheneos.backup.ui.resources.Res
 import app.grapheneos.backup.ui.resources.start_body_device
@@ -36,8 +42,12 @@ import org.jetbrains.compose.resources.stringResource
 
 private val BodyMaxWidth = 420.dp
 
-private val CompactHeroIconSize = 72.dp
-private val ExpandedHeroIconSize = 96.dp
+private val NarrowTwoPanesMaxWidth = 720.dp
+
+private val HeadingSpacing = 16.dp
+
+private val RegularHeroIconSize = 72.dp
+private val LargeHeroIconSize = 96.dp
 
 /** The first screen on a device: where the data to move in comes from, arranged for [layout]. */
 @Composable
@@ -57,20 +67,20 @@ internal fun DeviceStartScreen(
     ScreenFrame(
         modifier = modifier,
     ) {
-        when (layout) {
-            WindowLayout.Compact -> {
+        when (layout.widthClass) {
+            WindowWidthClass.Compact -> {
                 CompactStart(
                     options = options,
                 )
             }
 
-            WindowLayout.Medium -> {
+            WindowWidthClass.Medium -> {
                 MediumStart(
                     options = options,
                 )
             }
 
-            WindowLayout.Expanded -> {
+            WindowWidthClass.Expanded -> {
                 ExpandedStart(
                     options = options,
                 )
@@ -99,7 +109,7 @@ private fun CompactStart(
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         StartHeading(
-            expanded = false,
+            large = false,
             modifier = Modifier
                 .padding(bottom = 24.dp),
         )
@@ -125,7 +135,7 @@ private fun MediumStart(
         ),
     ) {
         StartHeading(
-            expanded = false,
+            large = false,
         )
         options()
     }
@@ -137,61 +147,110 @@ private fun ExpandedStart(
     options: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    TwoPanes(
-        start = {
-            Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp),
-                verticalArrangement = Arrangement.Center,
-            ) {
-                StartHeading(
-                    expanded = true,
-                )
-            }
-        },
-        end = {
-            Pane {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(32.dp),
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    options()
-                }
-            }
-        },
+    BoxWithConstraints(
         modifier = modifier,
-    )
+    ) {
+        // Half of a narrow window is narrower than a phone, so each pane gives up part of its room.
+        val narrow = maxWidth < NarrowTwoPanesMaxWidth
+        val optionsMargin = when {
+            narrow -> 16.dp
+            else -> 32.dp
+        }
+
+        TwoPanes(
+            start = {
+                // Large text in a short window drops the icon, then the pane margins.
+                FittedColumn(
+                    contentPadding = PaddingValues(horizontal = 24.dp),
+                    required = {
+                        StartTexts(
+                            large = !narrow,
+                        )
+                    },
+                    modifier = Modifier
+                        .verticalScroll(state = rememberScrollState()),
+                    verticalAlignment = Alignment.CenterVertically,
+                    leadingHeight = heroIconSize(large = !narrow),
+                    leading = {
+                        StartIcon(
+                            large = !narrow,
+                        )
+                    },
+                )
+            },
+            end = {
+                Pane {
+                    Column(
+                        modifier = Modifier
+                            .verticalScroll(state = rememberScrollState())
+                            .padding(
+                                horizontal = optionsMargin,
+                                vertical = 8.dp,
+                            ),
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        options()
+                    }
+                }
+            },
+            shortContentPadding = ShortTwoPanesPadding,
+        )
+    }
+}
+
+private fun heroIconSize(large: Boolean): Dp {
+    return when {
+        large -> LargeHeroIconSize
+        else -> RegularHeroIconSize
+    }
 }
 
 @Composable
 private fun StartHeading(
-    expanded: Boolean,
+    large: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val iconSize = when {
-        expanded -> ExpandedHeroIconSize
-        else -> CompactHeroIconSize
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(HeadingSpacing),
+    ) {
+        StartIcon(
+            large = large,
+        )
+        StartTexts(
+            large = large,
+        )
     }
+}
+
+@Composable
+private fun StartIcon(
+    large: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    HexagonIcon(
+        icon = InstallMobileIcon,
+        containerColor = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        modifier = modifier
+            .size(heroIconSize(large = large)),
+    )
+}
+
+@Composable
+private fun StartTexts(
+    large: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val titleStyle = when {
-        expanded -> MaterialTheme.typography.displayMediumEmphasized
+        large -> MaterialTheme.typography.displayMediumEmphasized
         else -> MaterialTheme.typography.displaySmallEmphasized
     }
 
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(HeadingSpacing),
     ) {
-        HexagonIcon(
-            icon = InstallMobileIcon,
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier
-                .size(iconSize),
-        )
         Text(
             text = stringResource(Res.string.start_title_device),
             modifier = Modifier
@@ -213,7 +272,10 @@ private fun StartHeading(
 private fun DeviceStartScreenPreview() {
     BackupPreviewTheme {
         DeviceStartScreen(
-            layout = WindowLayout.Compact,
+            layout = WindowLayout(
+                widthClass = WindowWidthClass.Compact,
+                short = false,
+            ),
             onPhoneClick = {},
             onComputerClick = {},
         )

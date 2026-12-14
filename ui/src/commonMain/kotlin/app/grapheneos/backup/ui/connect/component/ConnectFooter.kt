@@ -1,16 +1,18 @@
 package app.grapheneos.backup.ui.connect.component
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.grapheneos.backup.source.d2d.data.model.PhoneId
 import app.grapheneos.backup.source.d2d.data.model.SourcePhone
@@ -25,12 +27,10 @@ import app.grapheneos.backup.ui.resources.action_continue
 import app.grapheneos.backup.ui.resources.connect_action_allow_again
 import app.grapheneos.backup.ui.resources.connect_action_search_again
 import app.grapheneos.backup.ui.resources.connect_status_searching
-import app.grapheneos.backup.ui.resources.p_access_check_cable
-import org.jetbrains.compose.resources.stringResource
 
-private val BarPadding = PaddingValues(top = 12.dp, bottom = 28.dp)
-private val BesidePictureBarPadding = PaddingValues(top = 12.dp)
 private val NoPadding = PaddingValues()
+
+private val PreviewPadding = PaddingValues(top = 12.dp, bottom = 28.dp)
 
 private val PreviewDeclined = ConnectUiState.Declined(
     request = ConnectUiState.Permission(
@@ -45,8 +45,11 @@ private val PreviewDeclined = ConnectUiState.Declined(
 @Composable
 internal fun ConnectFooter(
     state: ConnectUiState,
-    expanded: Boolean,
-    besidePicture: Boolean,
+    stretchActions: Boolean,
+    smallActions: Boolean,
+    declinedTextActions: Boolean,
+    contentPadding: PaddingValues,
+    onCloseClick: () -> Unit,
     onContinueClick: () -> Unit,
     onSearchAgainClick: () -> Unit,
     onCheckCableClick: () -> Unit,
@@ -56,23 +59,18 @@ internal fun ConnectFooter(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(paddingValues = state.footerPadding(besidePicture = besidePicture)),
+            .padding(paddingValues = state.footerPadding(contentPadding = contentPadding)),
         horizontalArrangement = Arrangement.End,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val actionModifier = when {
-            expanded -> Modifier
-            else -> Modifier.weight(1f)
-        }
+        val actionModifier = Modifier.actionWidth(rowScope = this, stretch = stretchActions)
+        val actionHeight = primaryActionHeight(small = smallActions)
 
         when (state) {
             ConnectUiState.Searching -> {
-                // Indented like the steps above, so the loader lines up with their icons.
-                WaitingStatus(
-                    label = Res.string.connect_status_searching,
+                SearchingStatus(
                     modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 16.dp),
+                        .weight(1f),
                 )
             }
 
@@ -81,6 +79,7 @@ internal fun ConnectFooter(
                     label = Res.string.connect_action_search_again,
                     onClick = onSearchAgainClick,
                     modifier = actionModifier,
+                    height = actionHeight,
                     icon = RefreshIcon,
                 )
             }
@@ -90,6 +89,7 @@ internal fun ConnectFooter(
                     label = Res.string.action_continue,
                     onClick = onContinueClick,
                     modifier = actionModifier,
+                    height = actionHeight,
                 )
             }
 
@@ -98,11 +98,15 @@ internal fun ConnectFooter(
                     label = Res.string.connect_action_allow_again,
                     onClick = onAllowAgainClick,
                     modifier = actionModifier,
+                    height = actionHeight,
                 )
             }
 
             is ConnectUiState.Declined -> {
                 DeclinedActions(
+                    actionHeight = actionHeight,
+                    textActions = declinedTextActions,
+                    onCloseClick = onCloseClick,
                     onCheckCableClick = onCheckCableClick,
                     onAllowAgainClick = onAllowAgainClick,
                     modifier = Modifier
@@ -118,38 +122,69 @@ internal fun ConnectFooter(
     }
 }
 
+// Indented like the steps above, so the loader lines up with their icons.
+@Composable
+private fun SearchingStatus(
+    modifier: Modifier = Modifier,
+) {
+    WaitingStatus(
+        label = Res.string.connect_status_searching,
+        modifier = modifier
+            .padding(start = 16.dp),
+    )
+}
+
 @Composable
 private fun DeclinedActions(
+    actionHeight: Dp,
+    textActions: Boolean,
+    onCloseClick: () -> Unit,
     onCheckCableClick: () -> Unit,
     onAllowAgainClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
+    // Allow access again wraps below the text buttons when the row is too narrow, as on a phone.
+    FlowRow(
         modifier = modifier,
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(
+            space = 8.dp,
+            alignment = Alignment.End,
+        ),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        TextButton(
-            onClick = onCheckCableClick,
-        ) {
-            Text(
-                text = stringResource(Res.string.p_access_check_cable),
+        if (textActions) {
+            DeclinedTextActions(
+                onCloseClick = onCloseClick,
+                onCheckCableClick = onCheckCableClick,
+                alignment = Alignment.End,
             )
         }
+
         PrimaryAction(
             label = Res.string.connect_action_allow_again,
             onClick = onAllowAgainClick,
+            height = actionHeight,
         )
     }
 }
 
-private fun ConnectUiState.footerPadding(besidePicture: Boolean): PaddingValues {
-    val actionPadding = when {
-        // TwoPanes keeps a margin under the pane, so the action ends level with the picture.
-        besidePicture -> BesidePictureBarPadding
-        else -> BarPadding
+private fun Modifier.actionWidth(rowScope: RowScope, stretch: Boolean): Modifier {
+    return when {
+        stretch -> with(rowScope) { weight(1f) }
+        else -> this
     }
+}
 
+// A large label wraps in a medium button and would push the heading out of a small window.
+private fun primaryActionHeight(small: Boolean): Dp {
+    return when {
+        small -> SmallActionHeight
+        else -> ButtonDefaults.MediumContainerHeight
+    }
+}
+
+private fun ConnectUiState.footerPadding(contentPadding: PaddingValues): PaddingValues {
     return when (this) {
         is ConnectUiState.Permission,
         is ConnectUiState.Confirm,
@@ -161,7 +196,7 @@ private fun ConnectUiState.footerPadding(besidePicture: Boolean): PaddingValues 
         is ConnectUiState.Choose,
         is ConnectUiState.Declined,
         is ConnectUiState.AccessAgain,
-        -> actionPadding
+        -> contentPadding
     }
 }
 
@@ -171,8 +206,11 @@ private fun ConnectFooterPreview() {
     BackupPreviewTheme {
         ConnectFooter(
             state = ConnectUiState.NotFound,
-            expanded = false,
-            besidePicture = false,
+            stretchActions = true,
+            smallActions = false,
+            declinedTextActions = true,
+            contentPadding = PreviewPadding,
+            onCloseClick = {},
             onContinueClick = {},
             onSearchAgainClick = {},
             onCheckCableClick = {},
@@ -185,12 +223,15 @@ private fun ConnectFooterPreview() {
 
 @PreviewLightDark
 @Composable
-private fun ConnectFooterBesidePicturePreview() {
+private fun ConnectFooterExpandedPreview() {
     BackupPreviewTheme {
         ConnectFooter(
             state = ConnectUiState.NotFound,
-            expanded = true,
-            besidePicture = true,
+            stretchActions = false,
+            smallActions = false,
+            declinedTextActions = true,
+            contentPadding = PreviewPadding,
+            onCloseClick = {},
             onContinueClick = {},
             onSearchAgainClick = {},
             onCheckCableClick = {},
@@ -207,8 +248,32 @@ private fun ConnectFooterDeclinedPreview() {
     BackupPreviewTheme {
         ConnectFooter(
             state = PreviewDeclined,
-            expanded = false,
-            besidePicture = false,
+            stretchActions = true,
+            smallActions = false,
+            declinedTextActions = true,
+            contentPadding = PreviewPadding,
+            onCloseClick = {},
+            onContinueClick = {},
+            onSearchAgainClick = {},
+            onCheckCableClick = {},
+            onAllowAgainClick = {},
+            modifier = Modifier
+                .padding(horizontal = 24.dp),
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun ConnectFooterDeclinedSmallPreview() {
+    BackupPreviewTheme {
+        ConnectFooter(
+            state = PreviewDeclined,
+            stretchActions = true,
+            smallActions = true,
+            declinedTextActions = false,
+            contentPadding = PreviewPadding,
+            onCloseClick = {},
             onContinueClick = {},
             onSearchAgainClick = {},
             onCheckCableClick = {},

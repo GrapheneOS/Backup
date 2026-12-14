@@ -14,6 +14,9 @@ complexity:
       - 'PreviewDeviceSizes'
       - 'Preview'
       - 'PreviewLightDark'
+      - 'PreviewPhoneLandscapeWindow'
+      - 'PreviewPhoneWindow'
+      - 'PreviewTabletLandscapeWindow'
   LongParameterList:
     ignoreAnnotated:
       - 'Composable'
@@ -41,6 +44,9 @@ complexity:
       - 'PreviewDeviceSizes'
       - 'Preview'
       - 'PreviewLightDark'
+      - 'PreviewPhoneLandscapeWindow'
+      - 'PreviewPhoneWindow'
+      - 'PreviewTabletLandscapeWindow'
 
 coroutines:
   GlobalCoroutineUsage:
@@ -115,6 +121,9 @@ style:
       - 'PreviewDeviceSizes'
       - 'Preview'
       - 'PreviewLightDark'
+      - 'PreviewPhoneLandscapeWindow'
+      - 'PreviewPhoneWindow'
+      - 'PreviewTabletLandscapeWindow'
 
 # io.nlopez.compose.rules: most rules are on by default, only the differences are listed here.
 Compose:

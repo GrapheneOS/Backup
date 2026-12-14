@@ -20,6 +20,9 @@ import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import app.grapheneos.backup.ui.core.DeviceTheme
 import app.grapheneos.backup.ui.navigation.WindowLayout
+import app.grapheneos.backup.ui.navigation.compactLayout
+import app.grapheneos.backup.ui.navigation.expandedLayout
+import app.grapheneos.backup.ui.navigation.mediumLayout
 import app.grapheneos.backup.ui.resources.Res
 import app.grapheneos.backup.ui.resources.start_body_device
 import app.grapheneos.backup.ui.resources.start_opt_another_phone
@@ -45,7 +48,7 @@ internal class DeviceStartScreenTest {
     @Test
     fun options_expandedLayout_sitBesideHeading() {
         runDeviceStartScreenTest(
-            layout = WindowLayout.Expanded,
+            layout = expandedLayout,
         ) {
             val heading = nodeBounds(resource = Res.string.start_title_device)
             val option = nodeBounds(resource = Res.string.start_opt_another_phone)
@@ -58,7 +61,7 @@ internal class DeviceStartScreenTest {
     @Config(qualifiers = "w800dp-h1280dp-port")
     fun options_mediumLayout_sitBelowHeading() {
         runDeviceStartScreenTest(
-            layout = WindowLayout.Medium,
+            layout = mediumLayout,
         ) {
             val heading = nodeBounds(resource = Res.string.start_title_device)
             val option = nodeBounds(resource = Res.string.start_opt_another_phone)
@@ -71,7 +74,7 @@ internal class DeviceStartScreenTest {
     @Config(qualifiers = "w800dp-h1280dp-port")
     fun options_mediumLayout_stayNearHeading() {
         runDeviceStartScreenTest(
-            layout = WindowLayout.Medium,
+            layout = mediumLayout,
         ) {
             val body = nodeBounds(resource = Res.string.start_body_device)
             val phone = nodeBounds(resource = Res.string.start_opt_another_phone)
@@ -86,7 +89,7 @@ internal class DeviceStartScreenTest {
     @Config(qualifiers = "w412dp-h880dp-port")
     fun options_compactLayout_sitAtBottom() {
         runDeviceStartScreenTest(
-            layout = WindowLayout.Compact,
+            layout = compactLayout,
         ) {
             val body = nodeBounds(resource = Res.string.start_body_device)
             val phone = nodeBounds(resource = Res.string.start_opt_another_phone)
@@ -101,7 +104,7 @@ internal class DeviceStartScreenTest {
     @Config(qualifiers = "w880dp-h412dp-land")
     fun options_expandedLayoutInShortWindow_fitInWindow() {
         runDeviceStartScreenTest(
-            layout = WindowLayout.Expanded,
+            layout = expandedLayout,
         ) {
             val computer = nodeBounds(resource = Res.string.start_opt_computer)
             val windowBottom = onRoot().getUnclippedBoundsInRoot().bottom
@@ -184,7 +187,7 @@ private suspend fun ComposeUiTest.nodeBounds(resource: StringResource): DpRect {
 
 /** Shows the screen in [layout]; the default fits the window of the class qualifiers. */
 private fun runDeviceStartScreenTest(
-    layout: WindowLayout = WindowLayout.Expanded,
+    layout: WindowLayout = expandedLayout,
     onPhoneClick: () -> Unit = {},
     onComputerClick: () -> Unit = {},
     block: suspend ComposeUiTest.() -> Unit,

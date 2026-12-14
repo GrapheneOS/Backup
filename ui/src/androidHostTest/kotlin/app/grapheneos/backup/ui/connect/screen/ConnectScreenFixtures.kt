@@ -5,6 +5,7 @@ import app.grapheneos.backup.ui.connect.screen.model.ConnectEffect
 import app.grapheneos.backup.ui.connect.screen.model.ConnectUiState
 import app.grapheneos.backup.ui.core.DeviceTheme
 import app.grapheneos.backup.ui.navigation.WindowLayout
+import app.grapheneos.backup.ui.navigation.expandedLayout
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.collections.immutable.persistentListOf
@@ -43,8 +44,7 @@ internal fun createConnectScreenModel(
 /** Shows the screen in [layout]; the default layout fits the window of the class qualifiers. */
 internal fun ComposeUiTest.setConnectScreen(
     screenModel: ConnectScreenModel,
-    layout: WindowLayout = WindowLayout.Expanded,
-    short: Boolean = false,
+    layout: WindowLayout = expandedLayout,
     onCloseClick: () -> Unit = {},
     onInventoryReady: () -> Unit = {},
 ) {
@@ -53,7 +53,6 @@ internal fun ComposeUiTest.setConnectScreen(
             ConnectScreen(
                 screenModel = screenModel,
                 layout = layout,
-                short = short,
                 onCloseClick = onCloseClick,
                 onInventoryReady = onInventoryReady,
             )

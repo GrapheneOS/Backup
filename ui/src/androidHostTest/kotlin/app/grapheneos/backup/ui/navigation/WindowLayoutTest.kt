@@ -17,8 +17,8 @@ internal class WindowLayoutTest {
         val layout = windowLayout(windowSizeClass = windowSizeClass)
 
         assertEquals(
-            expected = WindowLayout.Compact,
-            actual = layout,
+            expected = WindowWidthClass.Compact,
+            actual = layout.widthClass,
         )
     }
 
@@ -32,8 +32,8 @@ internal class WindowLayoutTest {
         val layout = windowLayout(windowSizeClass = windowSizeClass)
 
         assertEquals(
-            expected = WindowLayout.Medium,
-            actual = layout,
+            expected = WindowWidthClass.Medium,
+            actual = layout.widthClass,
         )
     }
 
@@ -47,8 +47,8 @@ internal class WindowLayoutTest {
         val layout = windowLayout(windowSizeClass = windowSizeClass)
 
         assertEquals(
-            expected = WindowLayout.Expanded,
-            actual = layout,
+            expected = WindowWidthClass.Expanded,
+            actual = layout.widthClass,
         )
     }
 
@@ -62,8 +62,8 @@ internal class WindowLayoutTest {
         val layout = windowLayout(windowSizeClass = windowSizeClass)
 
         assertEquals(
-            expected = WindowLayout.Expanded,
-            actual = layout,
+            expected = WindowWidthClass.Expanded,
+            actual = layout.widthClass,
         )
     }
 
@@ -77,8 +77,8 @@ internal class WindowLayoutTest {
         val layout = windowLayout(windowSizeClass = windowSizeClass)
 
         assertEquals(
-            expected = WindowLayout.Expanded,
-            actual = layout,
+            expected = WindowWidthClass.Expanded,
+            actual = layout.widthClass,
         )
     }
 
@@ -92,32 +92,32 @@ internal class WindowLayoutTest {
         val layout = windowLayout(windowSizeClass = windowSizeClass)
 
         assertEquals(
-            expected = WindowLayout.Compact,
-            actual = layout,
+            expected = WindowWidthClass.Compact,
+            actual = layout.widthClass,
         )
     }
 
     @Test
-    fun isShortWindow_under480High_isTrue() {
+    fun windowLayout_under480High_isShort() {
         val windowSizeClass = WindowSizeClass(
             minWidthDp = WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND,
             minHeightDp = 0,
         )
 
-        val short = isShortWindow(windowSizeClass = windowSizeClass)
+        val layout = windowLayout(windowSizeClass = windowSizeClass)
 
-        assertTrue(actual = short)
+        assertTrue(actual = layout.short)
     }
 
     @Test
-    fun isShortWindow_480High_isFalse() {
+    fun windowLayout_480High_isNotShort() {
         val windowSizeClass = WindowSizeClass(
             minWidthDp = WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND,
             minHeightDp = WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND,
         )
 
-        val short = isShortWindow(windowSizeClass = windowSizeClass)
+        val layout = windowLayout(windowSizeClass = windowSizeClass)
 
-        assertFalse(actual = short)
+        assertFalse(actual = layout.short)
     }
 }

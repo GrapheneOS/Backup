@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.grapheneos.backup.ui.common.icons.RefreshIcon
 import app.grapheneos.backup.ui.core.BackupPreviewTheme
@@ -31,18 +32,19 @@ internal fun PrimaryAction(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    height: Dp = PrimaryActionHeight,
     icon: ImageVector? = null,
 ) {
     Button(
         onClick = onClick,
         modifier = modifier
-            .heightIn(min = PrimaryActionHeight)
+            .heightIn(min = height)
             .keyboardFocusRing(
                 shape = CircleShape,
             ),
         enabled = enabled,
         contentPadding = ButtonDefaults.contentPaddingFor(
-            buttonHeight = PrimaryActionHeight,
+            buttonHeight = height,
             hasStartIcon = icon != null,
         ),
     ) {
@@ -51,18 +53,18 @@ internal fun PrimaryAction(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier
-                    .size(ButtonDefaults.iconSizeFor(buttonHeight = PrimaryActionHeight)),
+                    .size(ButtonDefaults.iconSizeFor(buttonHeight = height)),
             )
             Spacer(
                 modifier = Modifier
-                    .width(ButtonDefaults.iconSpacingFor(buttonHeight = PrimaryActionHeight)),
+                    .width(ButtonDefaults.iconSpacingFor(buttonHeight = height)),
             )
         }
 
         Text(
             text = stringResource(label),
             style = ButtonDefaults.textStyleFor(
-                buttonHeight = PrimaryActionHeight,
+                buttonHeight = height,
             ),
         )
     }
