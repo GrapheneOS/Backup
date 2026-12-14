@@ -14,13 +14,22 @@ internal fun EntryProviderScope<NavKey>.chooseEntries() {
     entry<ChooseDataNavKey> { key ->
         val navigator = LocalNavigator.current
 
-        // The category screens, the transfer and the no-space problem don't exist yet.
+        // The transfer and the no-space problem don't exist yet.
         ChooseScreen(
             screenModel = koinViewModel<ChooseViewModel>(
                 parameters = { parametersOf(key.connectionId) },
             ),
             layout = currentWindowLayout(),
-            onCategoryClick = {},
+            onCategoryClick = { category ->
+                val destination = category.navKey(connectionId = key.connectionId)
+
+                if (destination != null) {
+                    navigator.push(
+                        from = key,
+                        destination = destination,
+                    )
+                }
+            },
             onStartTransfer = {},
             onPhoneDisconnect = {
                 navigator.replaceTop(

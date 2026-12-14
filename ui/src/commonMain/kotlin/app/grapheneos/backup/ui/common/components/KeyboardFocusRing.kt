@@ -12,9 +12,11 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -24,11 +26,14 @@ private val FocusRingOutset = 2.dp
 
 /**
  * Draws a ring just outside the element while it is focused, as it is when reached with a keyboard
- * or a D-pad. The ring follows each corner of [shape], the shape of the element.
+ * or a D-pad. The ring follows each corner of [shape], the shape of the element. [inset] is the
+ * space on each side between this modifier's bounds and the element, as around the circle of an
+ * icon button, whose touch area is larger than the circle.
  */
 @Composable
 internal fun Modifier.keyboardFocusRing(
     shape: CornerBasedShape,
+    inset: Dp = 0.dp,
 ): Modifier {
     var focused by remember { mutableStateOf(false) }
     val color = MaterialTheme.colorScheme.secondary
@@ -51,6 +56,7 @@ internal fun Modifier.keyboardFocusRing(
                         addRoundRect(
                             roundRect = ringRect(
                                 shape = shape,
+                                inset = inset.toPx(),
                                 outset = FocusRingOutset.toPx() + stroke / 2,
                             ),
                         )
@@ -65,9 +71,11 @@ internal fun Modifier.keyboardFocusRing(
 // Each corner keeps the radius of the element's corner plus the outset, so both curves stay parallel.
 private fun DrawScope.ringRect(
     shape: CornerBasedShape,
+    inset: Float,
     outset: Float,
 ): RoundRect {
-    val maxRadius = size.minDimension / 2
+    val elementSize = Size(width = size.width - 2 * inset, height = size.height - 2 * inset)
+    val maxRadius = elementSize.minDimension / 2
     val corners = when (layoutDirection) {
         LayoutDirection.Ltr -> {
             listOf(shape.topStart, shape.topEnd, shape.bottomEnd, shape.bottomStart)
@@ -78,14 +86,14 @@ private fun DrawScope.ringRect(
         }
     }
     val (topLeft, topRight, bottomRight, bottomLeft) = corners.map { corner ->
-        corner.toPx(shapeSize = size, density = this).coerceAtMost(maxRadius) + outset
+        corner.toPx(shapeSize = elementSize, density = this).coerceAtMost(maxRadius) + outset
     }
 
     return RoundRect(
-        left = -outset,
-        top = -outset,
-        right = size.width + outset,
-        bottom = size.height + outset,
+        left = inset - outset,
+        top = inset - outset,
+        right = size.width - inset + outset,
+        bottom = size.height - inset + outset,
         topLeftCornerRadius = CornerRadius(topLeft),
         topRightCornerRadius = CornerRadius(topRight),
         bottomRightCornerRadius = CornerRadius(bottomRight),
