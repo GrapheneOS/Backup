@@ -1,10 +1,12 @@
 package app.grapheneos.backup.ui.common.components
 
+import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Shape
 
 /** A disabled item keeps a trace of its container, so the group still reads as one. */
@@ -15,17 +17,29 @@ internal fun segmentedListItemShapes(
     index: Int,
     count: Int,
 ): ListItemShapes {
+    return segmentedListItemShapes(
+        shape = segmentedListItemShape(
+            index = index,
+            count = count,
+        ),
+    )
+}
+
+@Composable
+@ReadOnlyComposable
+internal fun segmentedListItemShape(
+    index: Int,
+    count: Int,
+): CornerBasedShape {
     val outer = MaterialTheme.shapes.largeIncreased
     val inner = MaterialTheme.shapes.extraSmall.topStart
 
-    val shape = when {
+    return when {
         count <= 1 -> outer
         index == 0 -> outer.copy(bottomEnd = inner, bottomStart = inner)
         index == count - 1 -> outer.copy(topStart = inner, topEnd = inner)
         else -> MaterialTheme.shapes.extraSmall
     }
-
-    return segmentShapes(shape = shape)
 }
 
 @Composable
@@ -39,7 +53,7 @@ internal fun segmentedListItemColors(): ListItemColors {
 }
 
 // Every state keeps the segment's shape, so a selected or pressed item stays in its group.
-private fun segmentShapes(
+internal fun segmentedListItemShapes(
     shape: Shape,
 ): ListItemShapes {
     return ListItemShapes(

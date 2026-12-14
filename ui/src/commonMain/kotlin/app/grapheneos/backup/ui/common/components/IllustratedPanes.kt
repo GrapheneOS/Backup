@@ -1,78 +1,105 @@
 package app.grapheneos.backup.ui.common.components
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import app.grapheneos.backup.ui.core.BackupPreviewTheme
+import app.grapheneos.backup.ui.core.PreviewPhoneLandscapeWindow
+import app.grapheneos.backup.ui.core.PreviewPhoneWindow
+import app.grapheneos.backup.ui.core.PreviewTabletLandscapeWindow
+import app.grapheneos.backup.ui.navigation.WindowLayout
+import app.grapheneos.backup.ui.navigation.WindowWidthClass
 import app.grapheneos.backup.ui.resources.Res
 import app.grapheneos.backup.ui.resources.connect_step_cable_device
 import app.grapheneos.backup.ui.resources.connect_title
 import org.jetbrains.compose.resources.stringResource
 
-private val CompactPictureMinHeight = 208.dp
+private val PreviewPadding = PaddingValues(top = 72.dp, bottom = 16.dp)
 
-private val PreviewWindowSize = DpSize(width = 412.dp, height = 880.dp)
-private val PreviewExpandedWindowSize = DpSize(width = 1280.dp, height = 800.dp)
-private val PreviewShortWindowSize = DpSize(width = 880.dp, height = 412.dp)
+private val PreviewPictureMinHeight = 208.dp
 
+/**
+ * The picture beside the text in an expanded window, above the details in one pane otherwise.
+ * [contentPadding] pads the scrolling text, which keeps its place in [scrollState].
+ */
 @Composable
 internal fun IllustratedPanes(
-    expanded: Boolean,
-    short: Boolean,
+    layout: WindowLayout,
+    contentPadding: PaddingValues,
+    scrollState: ScrollState,
     heading: @Composable () -> Unit,
     details: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    picture: (@Composable (Modifier) -> Unit)? = null,
+    picture: (@Composable () -> Unit)? = null,
     footer: @Composable () -> Unit = {},
-    singlePaneTopPadding: Dp = 64.dp,
+    shortTopPadding: Dp = contentPadding.calculateTopPadding(),
+    leadingHeight: Dp = 0.dp,
+    leading: (@Composable () -> Unit)? = null,
 ) {
+    val slots = TextSlots(
+        contentPadding = contentPadding,
+        shortTopPadding = shortTopPadding,
+        leadingHeight = leadingHeight,
+        leading = leading,
+        heading = heading,
+        details = details,
+    )
+
     when {
-        expanded && picture != null -> {
+        picture != null && layout.widthClass == WindowWidthClass.Expanded -> {
             TwoPanes(
                 start = {
-                    picture(
-                        Modifier,
+                    SidePicture(
+                        picture = picture,
                     )
                 },
                 end = {
-                    // A phone in landscape can't spare the room a tablet keeps above the heading.
-                    val topPadding = when {
-                        short -> 8.dp
-                        else -> 56.dp
-                    }
-
                     TextPane(
-                        topPadding = topPadding,
-                        heading = heading,
-                        details = details,
+                        slots = slots,
+                        scrollState = scrollState,
                         picture = null,
                         footer = footer,
+                        modifier = Modifier
+                            .heightOfRequiredContent(),
                     )
                 },
+                modifier = modifier,
+                shortContentPadding = ShortTwoPanesPadding,
+            )
+        }
+
+        layout.widthClass == WindowWidthClass.Medium -> {
+            CenteredPane(
+                slots = slots,
+                scrollState = scrollState,
+                picture = picture,
+                footer = footer,
                 modifier = modifier,
             )
         }
 
         else -> {
             TextPane(
-                topPadding = singlePaneTopPadding,
-                heading = heading,
-                details = details,
+                slots = slots,
+                scrollState = scrollState,
                 picture = picture,
                 footer = footer,
                 modifier = modifier
@@ -84,85 +111,202 @@ internal fun IllustratedPanes(
     }
 }
 
+/** The text scrolls above a footer that stays at the bottom of the pane. */
 @Composable
 private fun TextPane(
-    topPadding: Dp,
-    heading: @Composable () -> Unit,
-    details: @Composable () -> Unit,
-    picture: (@Composable (Modifier) -> Unit)?,
+    slots: TextSlots,
+    scrollState: ScrollState,
+    picture: (@Composable () -> Unit)?,
     footer: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier,
     ) {
-        Column(
+        FittedText(
+            slots = slots,
+            picture = picture,
             modifier = Modifier
                 .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(top = topPadding, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            heading()
-
-            if (picture != null) {
-                picture(
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = CompactPictureMinHeight),
-                )
-            }
-
-            details()
-        }
+                .verticalScroll(state = scrollState),
+        )
         footer()
     }
 }
 
-@PreviewLightDark
+/** Everything together in the middle while it fits; past that the text scrolls above the footer. */
+@Composable
+private fun CenteredPane(
+    slots: TextSlots,
+    scrollState: ScrollState,
+    picture: (@Composable () -> Unit)?,
+    footer: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .widthIn(max = SinglePaneMaxWidth)
+            .fillMaxSize()
+            .padding(horizontal = 24.dp),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        FittedText(
+            slots = slots,
+            picture = picture,
+            modifier = Modifier
+                .weight(
+                    weight = 1f,
+                    fill = false,
+                )
+                .heightOfAllContent()
+                .verticalScroll(state = scrollState),
+        )
+        footer()
+    }
+}
+
+@Composable
+private fun FittedText(
+    slots: TextSlots,
+    picture: (@Composable () -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    FittedColumn(
+        contentPadding = slots.contentPadding,
+        required = slots.heading,
+        modifier = modifier,
+        shortTopPadding = slots.shortTopPadding,
+        leadingHeight = slots.leadingHeight,
+        leading = slots.leading,
+    ) {
+        if (picture != null) {
+            PictureSlot(
+                picture = picture,
+            )
+        }
+
+        slots.details()
+    }
+}
+
+// The picture beside the text is as tall as the text pane, never taller.
+@Composable
+private fun SidePicture(
+    picture: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .layout { measurable, constraints ->
+                val placeable = measurable.measure(
+                    constraints = constraints.copy(maxHeight = constraints.minHeight),
+                )
+
+                layout(width = placeable.width, height = placeable.height) {
+                    placeable.placeRelative(x = 0, y = 0)
+                }
+            },
+        propagateMinConstraints = true,
+    ) {
+        picture()
+    }
+}
+
+@Composable
+private fun PictureSlot(
+    picture: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth(),
+        propagateMinConstraints = true,
+    ) {
+        picture()
+    }
+}
+
+@Immutable
+private data class TextSlots(
+    val contentPadding: PaddingValues,
+    val shortTopPadding: Dp,
+    val leadingHeight: Dp,
+    val leading: (@Composable () -> Unit)?,
+    val heading: @Composable () -> Unit,
+    val details: @Composable () -> Unit,
+)
+
+// A pane as tall as its heading and footer need at the full margins, within its constraints.
+private fun Modifier.heightOfRequiredContent(): Modifier {
+    return heightWithin { width -> minIntrinsicHeight(width = width) }
+}
+
+// A scroll that wraps its content still hands the content its height, which FittedColumn needs.
+private fun Modifier.heightOfAllContent(): Modifier {
+    return heightWithin { width -> maxIntrinsicHeight(width = width) }
+}
+
+private fun Modifier.heightWithin(
+    intrinsicHeight: IntrinsicMeasurable.(width: Int) -> Int,
+): Modifier {
+    return layout { measurable, constraints ->
+        val fixedHeight = measurable.intrinsicHeight(constraints.maxWidth)
+            .coerceIn(minimumValue = constraints.minHeight, maximumValue = constraints.maxHeight)
+        val placeable = measurable.measure(
+            constraints = constraints.copy(minHeight = fixedHeight, maxHeight = fixedHeight),
+        )
+
+        layout(width = placeable.width, height = placeable.height) {
+            placeable.placeRelative(x = 0, y = 0)
+        }
+    }
+}
+
+@PreviewPhoneWindow
 @Composable
 private fun IllustratedPanesPreview() {
     PreviewIllustratedPanes(
-        windowSize = PreviewWindowSize,
-        expanded = false,
-        short = false,
+        layout = WindowLayout(
+            widthClass = WindowWidthClass.Compact,
+            short = false,
+        ),
     )
 }
 
-@PreviewLightDark
+@PreviewTabletLandscapeWindow
 @Composable
 private fun IllustratedPanesExpandedPreview() {
     PreviewIllustratedPanes(
-        windowSize = PreviewExpandedWindowSize,
-        expanded = true,
-        short = false,
+        layout = WindowLayout(
+            widthClass = WindowWidthClass.Expanded,
+            short = false,
+        ),
     )
 }
 
-@PreviewLightDark
+@PreviewPhoneLandscapeWindow
 @Composable
 private fun IllustratedPanesShortPreview() {
     PreviewIllustratedPanes(
-        windowSize = PreviewShortWindowSize,
-        expanded = true,
-        short = true,
+        layout = WindowLayout(
+            widthClass = WindowWidthClass.Expanded,
+            short = true,
+        ),
     )
 }
 
 @Composable
 private fun PreviewIllustratedPanes(
-    windowSize: DpSize,
-    expanded: Boolean,
-    short: Boolean,
+    layout: WindowLayout,
     modifier: Modifier = Modifier,
 ) {
     BackupPreviewTheme(
-        modifier = modifier
-            .size(windowSize),
+        modifier = modifier,
     ) {
         IllustratedPanes(
-            expanded = expanded,
-            short = short,
+            layout = layout,
+            contentPadding = PreviewPadding,
+            scrollState = rememberScrollState(),
             heading = {
                 Text(
                     text = stringResource(Res.string.connect_title),
@@ -174,9 +318,10 @@ private fun PreviewIllustratedPanes(
                     text = stringResource(Res.string.connect_step_cable_device),
                 )
             },
-            picture = { pictureModifier ->
+            picture = {
                 Pane(
-                    modifier = pictureModifier,
+                    modifier = Modifier
+                        .heightIn(min = PreviewPictureMinHeight),
                 ) {}
             },
         )

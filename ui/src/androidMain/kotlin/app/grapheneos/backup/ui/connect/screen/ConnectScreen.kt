@@ -15,7 +15,6 @@ import app.grapheneos.backup.ui.connect.screen.model.TransferStage
 import app.grapheneos.backup.ui.core.DeviceTheme
 import app.grapheneos.backup.ui.core.PreviewDeviceSizes
 import app.grapheneos.backup.ui.navigation.WindowLayout
-import app.grapheneos.backup.ui.navigation.currentWindowIsShort
 import app.grapheneos.backup.ui.navigation.currentWindowLayout
 import kotlinx.collections.immutable.persistentListOf
 
@@ -33,7 +32,6 @@ private val PreviewOtherPhone = SourcePhone(
 internal fun ConnectScreen(
     screenModel: ConnectScreenModel,
     layout: WindowLayout,
-    short: Boolean,
     onCloseClick: () -> Unit,
     onInventoryReady: () -> Unit,
     modifier: Modifier = Modifier,
@@ -55,8 +53,7 @@ internal fun ConnectScreen(
 
     ConnectContent(
         state = uiState,
-        expanded = layout == WindowLayout.Expanded,
-        short = short,
+        layout = layout,
         onCloseClick = onCloseClick,
         onPhoneClick = screenModel::onPhoneClick,
         onContinueClick = screenModel::onContinueClick,
@@ -130,8 +127,7 @@ private fun PreviewConnectScreen(
     DeviceTheme {
         ConnectContent(
             state = state,
-            expanded = currentWindowLayout() == WindowLayout.Expanded,
-            short = currentWindowIsShort(),
+            layout = currentWindowLayout(),
             onCloseClick = {},
             onPhoneClick = {},
             onContinueClick = {},

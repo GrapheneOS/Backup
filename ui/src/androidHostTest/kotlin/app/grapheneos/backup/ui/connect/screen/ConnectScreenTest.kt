@@ -16,7 +16,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import app.grapheneos.backup.ui.connect.screen.model.ConnectEffect
 import app.grapheneos.backup.ui.connect.screen.model.ConnectUiState
-import app.grapheneos.backup.ui.navigation.WindowLayout
+import app.grapheneos.backup.ui.navigation.expandedLayout
+import app.grapheneos.backup.ui.navigation.mediumLayout
 import app.grapheneos.backup.ui.resources.Res
 import app.grapheneos.backup.ui.resources.action_continue
 import app.grapheneos.backup.ui.resources.connect_action_search_again
@@ -42,7 +43,7 @@ internal class ConnectScreenTest {
 
             setConnectScreen(
                 screenModel = screenModel,
-                layout = WindowLayout.Expanded,
+                layout = expandedLayout,
             )
 
             val heading = onNodeWithText(getString(Res.string.connect_title))
@@ -63,7 +64,7 @@ internal class ConnectScreenTest {
 
             setConnectScreen(
                 screenModel = screenModel,
-                layout = WindowLayout.Medium,
+                layout = mediumLayout,
             )
 
             val heading = onNodeWithText(getString(Res.string.connect_title))

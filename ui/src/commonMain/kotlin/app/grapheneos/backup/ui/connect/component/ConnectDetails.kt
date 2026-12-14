@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
@@ -18,6 +19,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -25,7 +27,9 @@ import androidx.compose.ui.unit.dp
 import app.grapheneos.backup.source.d2d.data.model.SourcePhone
 import app.grapheneos.backup.ui.common.components.Note
 import app.grapheneos.backup.ui.common.components.WaitingStatus
+import app.grapheneos.backup.ui.common.components.keyboardFocusRing
 import app.grapheneos.backup.ui.common.components.segmentedListItemColors
+import app.grapheneos.backup.ui.common.components.segmentedListItemShape
 import app.grapheneos.backup.ui.common.components.segmentedListItemShapes
 import app.grapheneos.backup.ui.common.icons.CableIcon
 import app.grapheneos.backup.ui.common.icons.LockOpenIcon
@@ -57,7 +61,10 @@ private val ListIconContainerSize = 40.dp
 @Composable
 internal fun ConnectDetails(
     state: ConnectUiState,
+    declinedTextActions: Boolean,
     onPhoneClick: (SourcePhone) -> Unit,
+    onCloseClick: () -> Unit,
+    onCheckCableClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -98,8 +105,10 @@ internal fun ConnectDetails(
             }
 
             is ConnectUiState.Declined -> {
-                Text(
-                    text = stringResource(Res.string.p_access_body),
+                DeclinedDetails(
+                    declinedTextActions = declinedTextActions,
+                    onCloseClick = onCloseClick,
+                    onCheckCableClick = onCheckCableClick,
                 )
             }
 
@@ -122,6 +131,31 @@ internal fun ConnectDetails(
 
             // The reading step replaces the panes, so it has no details.
             is ConnectUiState.Reading -> Unit
+        }
+    }
+}
+
+@Composable
+private fun DeclinedDetails(
+    declinedTextActions: Boolean,
+    onCloseClick: () -> Unit,
+    onCheckCableClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(
+            text = stringResource(Res.string.p_access_body),
+        )
+
+        if (declinedTextActions) {
+            DeclinedTextActions(
+                onCloseClick = onCloseClick,
+                onCheckCableClick = onCheckCableClick,
+                alignment = Alignment.Start,
+            )
         }
     }
 }
@@ -237,15 +271,18 @@ private fun PhoneList(
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
         ) {
             state.phones.forEachIndexed { index, phone ->
-                PhoneOption(
-                    phone = phone,
-                    selected = state.selected.id == phone.id,
-                    shapes = segmentedListItemShapes(
-                        index = index,
-                        count = phoneCount,
-                    ),
-                    onClick = { onPhoneClick(phone) },
-                )
+                // Keyboard focus stays on the same phone when another one joins the list above it.
+                key(phone.id) {
+                    PhoneOption(
+                        phone = phone,
+                        selected = state.selected.id == phone.id,
+                        shape = segmentedListItemShape(
+                            index = index,
+                            count = phoneCount,
+                        ),
+                        onClick = { onPhoneClick(phone) },
+                    )
+                }
             }
         }
     }
@@ -255,15 +292,20 @@ private fun PhoneList(
 private fun PhoneOption(
     phone: SourcePhone,
     selected: Boolean,
-    shapes: ListItemShapes,
+    shape: CornerBasedShape,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     SegmentedListItem(
         selected = selected,
         onClick = onClick,
-        shapes = shapes,
-        modifier = modifier,
+        shapes = segmentedListItemShapes(
+            shape = shape,
+        ),
+        modifier = modifier
+            .keyboardFocusRing(
+                shape = shape,
+            ),
         leadingContent = {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
