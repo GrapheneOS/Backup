@@ -12,10 +12,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import app.grapheneos.backup.source.d2d.data.model.PhoneId
+import app.grapheneos.backup.source.d2d.data.model.SourcePhone
 import app.grapheneos.backup.ui.common.components.PrimaryAction
 import app.grapheneos.backup.ui.common.components.WaitingStatus
 import app.grapheneos.backup.ui.common.icons.RefreshIcon
-import app.grapheneos.backup.ui.connect.data.model.SourcePhone
 import app.grapheneos.backup.ui.connect.screen.model.ConnectUiState
 import app.grapheneos.backup.ui.connect.screen.model.TransferStage
 import app.grapheneos.backup.ui.core.BackupPreviewTheme
@@ -34,7 +35,7 @@ private val NoPadding = PaddingValues()
 private val PreviewDeclined = ConnectUiState.Declined(
     request = ConnectUiState.Permission(
         phone = SourcePhone(
-            id = "1",
+            id = PhoneId(value = "1"),
             name = "Galaxy S21",
         ),
         next = TransferStage.Confirm,

@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import app.grapheneos.backup.source.d2d.data.model.SourcePhone
 import app.grapheneos.backup.ui.common.components.Note
 import app.grapheneos.backup.ui.common.components.WaitingStatus
 import app.grapheneos.backup.ui.common.components.segmentedListItemColors
@@ -31,7 +32,6 @@ import app.grapheneos.backup.ui.common.icons.LockOpenIcon
 import app.grapheneos.backup.ui.common.icons.SmartphoneIcon
 import app.grapheneos.backup.ui.common.icons.TouchAppIcon
 import app.grapheneos.backup.ui.common.icons.UsbIcon
-import app.grapheneos.backup.ui.connect.data.model.SourcePhone
 import app.grapheneos.backup.ui.connect.screen.model.ConnectUiState
 import app.grapheneos.backup.ui.resources.Res
 import app.grapheneos.backup.ui.resources.connect_again_body_device
@@ -239,8 +239,6 @@ private fun PhoneOption(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val detail = phone.detail.takeIf { it.isNotBlank() }
-
     SegmentedListItem(
         selected = selected,
         onClick = onClick,
@@ -260,7 +258,7 @@ private fun PhoneOption(
                 )
             }
         },
-        supportingContent = detail?.let { text ->
+        supportingContent = phone.detail?.let { text ->
             {
                 Text(
                     text = text,

@@ -1,0 +1,15 @@
+plugins {
+    id("backup.multiplatform-library")
+}
+
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            api(libs.kotlinx.coroutines.core)
+        }
+
+        getByName("androidHostTest").dependencies {
+            implementation(libs.kotlinx.coroutines.test)
+        }
+    }
+}

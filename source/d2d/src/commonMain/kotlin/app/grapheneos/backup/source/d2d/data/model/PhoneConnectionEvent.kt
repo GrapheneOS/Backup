@@ -1,29 +1,29 @@
-package app.grapheneos.backup.ui.connect.data.model
+package app.grapheneos.backup.source.d2d.data.model
 
-internal sealed interface PhoneConnectionEvent {
+public sealed interface PhoneConnectionEvent {
     /** All the phones on the cable now, not only the new ones. */
-    data class Discovery(
+    public data class Discovery(
         val phones: List<SourcePhone>,
     ) : PhoneConnectionEvent
 
     /** The answer to the system prompt that `requestPermission` shows. */
-    data class PermissionResult(
-        val id: String,
+    public data class PermissionResult(
+        val id: PhoneId,
         val granted: Boolean,
     ) : PhoneConnectionEvent
 
     /** The phone with [id] accepted the copy, so it starts listing its data. */
-    data class PhoneAccepted(
-        val id: String,
+    public data class PhoneAccepted(
+        val id: PhoneId,
     ) : PhoneConnectionEvent
 
     /** The phone with [previousId] came back on the cable as [phone], with a new id. */
-    data class Reconnected(
-        val previousId: String,
+    public data class Reconnected(
+        val previousId: PhoneId,
         val phone: SourcePhone,
     ) : PhoneConnectionEvent
 
-    data class InventoryReady(
-        val id: String,
+    public data class InventoryReady(
+        val id: PhoneId,
     ) : PhoneConnectionEvent
 }

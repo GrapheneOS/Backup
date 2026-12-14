@@ -37,4 +37,5 @@ rootProject.name = "Backup"
 
 include(":app:android")
 include(":app:web")
+include(":source:d2d")
 include(":ui")
