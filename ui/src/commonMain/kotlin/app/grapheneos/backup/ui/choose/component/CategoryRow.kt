@@ -1,21 +1,13 @@
 package app.grapheneos.backup.ui.choose.component
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
@@ -35,6 +27,8 @@ import app.grapheneos.backup.source.d2d.data.model.DataCategory
 import app.grapheneos.backup.ui.choose.screen.model.CategorySummary
 import app.grapheneos.backup.ui.choose.screen.model.CategoryUiModel
 import app.grapheneos.backup.ui.choose.screen.model.MessagesCallsIncluded
+import app.grapheneos.backup.ui.common.components.CategoryIcon
+import app.grapheneos.backup.ui.common.components.CheckSwitch
 import app.grapheneos.backup.ui.common.components.format.byteSizeOf
 import app.grapheneos.backup.ui.common.components.format.byteSizeText
 import app.grapheneos.backup.ui.common.components.format.englishPluralOf
@@ -42,7 +36,6 @@ import app.grapheneos.backup.ui.common.components.format.formatCount
 import app.grapheneos.backup.ui.common.components.segmentedListItemColors
 import app.grapheneos.backup.ui.common.components.segmentedListItemShapes
 import app.grapheneos.backup.ui.common.icons.AppsIcon
-import app.grapheneos.backup.ui.common.icons.CheckIcon
 import app.grapheneos.backup.ui.common.icons.ContactsIcon
 import app.grapheneos.backup.ui.common.icons.FolderIcon
 import app.grapheneos.backup.ui.common.icons.PhotoLibraryIcon
@@ -78,9 +71,6 @@ import org.jetbrains.compose.resources.stringResource
 
 internal const val SWITCH_DIVIDER_TAG = "switchDivider"
 
-private val CategoryIconContainerSize = 40.dp
-private val CategoryIconSize = 24.dp
-
 private val SwitchDividerHeight = 32.dp
 
 private const val LARGE_FONT_SCALE = 1.5f
@@ -104,7 +94,7 @@ internal fun CategoryRow(
     val state = stringResource(stateResource)
     val toggleLabel = stringResource(toggleResource)
 
-    // The keyboard focus ring of the design will be implemented with the category screens.
+    // The keyboard focus ring of the design will be implemented with the list-detail layout.
     SegmentedListItem(
         onClick = onClick,
         shapes = shapes,
@@ -149,41 +139,6 @@ internal fun CategoryRow(
     }
 }
 
-@Composable
-private fun CategoryIcon(
-    icon: ImageVector,
-    checked: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val colors = MaterialTheme.colorScheme
-    val containerColor = when {
-        checked -> colors.primaryContainer
-        else -> colors.surfaceContainerHighest
-    }
-    val contentColor = when {
-        checked -> colors.onPrimaryContainer
-        else -> colors.onSurfaceVariant
-    }
-
-    Box(
-        modifier = modifier
-            .size(CategoryIconContainerSize)
-            .background(
-                color = containerColor,
-                shape = CircleShape,
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier
-                .size(CategoryIconSize),
-            tint = contentColor,
-        )
-    }
-}
-
 /** Leaves its semantics to the row, which offers the switch as an action. */
 @Composable
 private fun CategorySwitch(
@@ -192,14 +147,6 @@ private fun CategorySwitch(
     modifier: Modifier = Modifier,
 ) {
     val largeFont = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
-    val checkThumb = @Composable {
-        Icon(
-            imageVector = CheckIcon,
-            contentDescription = null,
-            modifier = Modifier
-                .size(SwitchDefaults.IconSize),
-        )
-    }
 
     Row(
         modifier = modifier,
@@ -214,12 +161,11 @@ private fun CategorySwitch(
             )
         }
 
-        Switch(
+        CheckSwitch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             modifier = Modifier
                 .clearAndSetSemantics {},
-            thumbContent = checkThumb.takeIf { checked },
         )
     }
 }
