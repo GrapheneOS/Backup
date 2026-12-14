@@ -4,6 +4,9 @@ A Kotlin Multiplatform application with a shared Compose UI. For now the
 Android 17 (API 37) app opens on the Start screen, and the Chromium WebAssembly
 build displays the app title.
 
+`:ui` holds the shared screens, `:app:android` and `:app:web` start them, and
+`:source:d2d` links this device to the other phone over USB.
+
 ## Build and checks
 
 Start Gradle with JDK 17 or newer. The build itself runs on JDK 25, which

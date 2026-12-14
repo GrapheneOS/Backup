@@ -1,6 +1,6 @@
 package app.grapheneos.backup.ui.connect.screen
 
-import app.grapheneos.backup.ui.connect.data.model.PhoneConnectionEvent
+import app.grapheneos.backup.source.d2d.data.model.PhoneConnectionEvent
 import app.grapheneos.backup.ui.testutil.runViewModelTest
 import dev.mokkery.matcher.any
 import dev.mokkery.verify

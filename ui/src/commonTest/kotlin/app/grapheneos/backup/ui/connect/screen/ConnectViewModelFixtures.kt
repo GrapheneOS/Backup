@@ -1,8 +1,9 @@
 package app.grapheneos.backup.ui.connect.screen
 
-import app.grapheneos.backup.ui.connect.data.PhoneConnectionSource
-import app.grapheneos.backup.ui.connect.data.model.PhoneConnectionEvent
-import app.grapheneos.backup.ui.connect.data.model.SourcePhone
+import app.grapheneos.backup.source.d2d.data.PhoneConnectionSource
+import app.grapheneos.backup.source.d2d.data.model.PhoneConnectionEvent
+import app.grapheneos.backup.source.d2d.data.model.PhoneId
+import app.grapheneos.backup.source.d2d.data.model.SourcePhone
 import app.grapheneos.backup.ui.connect.screen.model.ConnectUiState
 import app.grapheneos.backup.ui.connect.screen.model.TransferStage
 import dev.mokkery.MockMode
@@ -14,9 +15,9 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.flow.receiveAsFlow
 
-internal val firstPhone = SourcePhone(id = "1", name = "First phone")
-internal val secondPhone = SourcePhone(id = "2", name = "Second phone")
-internal val thirdPhone = SourcePhone(id = "3", name = "Third phone")
+internal val firstPhone = SourcePhone(id = PhoneId(value = "1"), name = "First phone")
+internal val secondPhone = SourcePhone(id = PhoneId(value = "2"), name = "Second phone")
+internal val thirdPhone = SourcePhone(id = PhoneId(value = "3"), name = "Third phone")
 
 internal val firstPhoneConfirmRequest = ConnectUiState.Permission(
     phone = firstPhone,

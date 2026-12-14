@@ -18,6 +18,8 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import app.grapheneos.backup.source.d2d.data.model.PhoneId
+import app.grapheneos.backup.source.d2d.data.model.SourcePhone
 import app.grapheneos.backup.ui.common.components.CloseButton
 import app.grapheneos.backup.ui.common.components.HexagonIcon
 import app.grapheneos.backup.ui.common.components.IllustratedPanes
@@ -28,7 +30,6 @@ import app.grapheneos.backup.ui.common.icons.UsbIcon
 import app.grapheneos.backup.ui.connect.component.ConnectDetails
 import app.grapheneos.backup.ui.connect.component.ConnectFooter
 import app.grapheneos.backup.ui.connect.component.ConnectionPicture
-import app.grapheneos.backup.ui.connect.data.model.SourcePhone
 import app.grapheneos.backup.ui.connect.screen.model.ConnectUiState
 import app.grapheneos.backup.ui.connect.screen.model.TransferStage
 import app.grapheneos.backup.ui.core.BackupPreviewTheme
@@ -58,12 +59,12 @@ private val PreviewWindowSize = DpSize(width = 412.dp, height = 880.dp)
 
 private val PreviewPhones = persistentListOf(
     SourcePhone(
-        id = "1",
+        id = PhoneId(value = "1"),
         name = "Galaxy S21",
         detail = "Android 15 · USB",
     ),
     SourcePhone(
-        id = "2",
+        id = PhoneId(value = "2"),
         name = "Galaxy A54",
         detail = "Android 14 · USB",
     ),

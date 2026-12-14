@@ -1,7 +1,7 @@
 package app.grapheneos.backup.ui.connect.screen
 
 import app.cash.turbine.test
-import app.grapheneos.backup.ui.connect.data.model.PhoneConnectionEvent
+import app.grapheneos.backup.source.d2d.data.model.PhoneConnectionEvent
 import app.grapheneos.backup.ui.connect.screen.model.ConnectUiState
 import app.grapheneos.backup.ui.connect.screen.model.TransferStage
 import app.grapheneos.backup.ui.testutil.runViewModelTest

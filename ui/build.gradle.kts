@@ -32,9 +32,12 @@ kotlin {
     }
 
     sourceSets {
-        matching { sourceSet -> sourceSet.name.endsWith("Test") }.configureEach {
-            languageSettings.optIn("kotlinx.coroutines.ExperimentalCoroutinesApi")
-        }
+        // Only commonTest uses these APIs, but its code compiles inside the platform test
+        // compilations, which read the settings of their own source sets.
+        matching { sourceSet -> sourceSet.name in setOf("androidHostTest", "wasmJsTest") }
+            .configureEach {
+                languageSettings.optIn("kotlinx.coroutines.ExperimentalCoroutinesApi")
+            }
 
         androidMain.dependencies {
             implementation(libs.androidx.adaptive)
@@ -46,6 +49,7 @@ kotlin {
             api(libs.compose.ui)
             api(libs.koin.core)
 
+            implementation(project(":source:d2d"))
             implementation(libs.androidx.lifecycle.viewmodel.navigation3)
             implementation(libs.androidx.navigation3.ui)
             implementation(libs.compose.components.resources)
@@ -75,6 +79,10 @@ kotlin {
             implementation(libs.compose.ui.test)
         }
     }
+}
+
+composeCompiler {
+    stabilityConfigurationFiles.add(layout.projectDirectory.file("compose-stability.conf"))
 }
 
 compose.resources {

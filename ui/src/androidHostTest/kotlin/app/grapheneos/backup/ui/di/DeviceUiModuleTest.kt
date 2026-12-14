@@ -7,17 +7,23 @@ import kotlin.test.Test
 import kotlin.test.assertNotNull
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.test.TestResult
-import org.koin.core.module.Module
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 
-internal class UiModuleTest {
+internal class DeviceUiModuleTest {
     @Test
-    fun uiModule_platformBindings_resolvesConnectViewModel(): TestResult {
-        return runViewModelTest { dispatcher ->
+    fun deviceUiModule_addedToUiModule_resolvesConnectViewModel() {
+        runViewModelTest { dispatcher ->
             val application = koinApplication {
-                modules(modules = listOf(uiModule, platformModule(dispatcher = dispatcher)))
+                modules(
+                    modules = listOf(
+                        uiModule,
+                        deviceUiModule,
+                        module {
+                            single<CoroutineDispatcher>(qualifier = IoDispatcher) { dispatcher }
+                        },
+                    ),
+                )
             }
 
             val viewModel = application.koin.getOrNull<ConnectViewModel>()
@@ -25,12 +31,6 @@ internal class UiModuleTest {
             application.close()
 
             assertNotNull(actual = viewModel)
-        }
-    }
-
-    private fun platformModule(dispatcher: CoroutineDispatcher): Module {
-        return module {
-            single<CoroutineDispatcher>(qualifier = IoDispatcher) { dispatcher }
         }
     }
 }

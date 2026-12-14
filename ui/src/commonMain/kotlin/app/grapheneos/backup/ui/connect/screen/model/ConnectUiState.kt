@@ -1,7 +1,7 @@
 package app.grapheneos.backup.ui.connect.screen.model
 
 import androidx.compose.runtime.Immutable
-import app.grapheneos.backup.ui.connect.data.model.SourcePhone
+import app.grapheneos.backup.source.d2d.data.model.SourcePhone
 import kotlinx.collections.immutable.ImmutableList
 
 @Immutable

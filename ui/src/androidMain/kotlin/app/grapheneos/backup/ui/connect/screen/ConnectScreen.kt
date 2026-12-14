@@ -7,7 +7,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.grapheneos.backup.ui.connect.data.model.SourcePhone
+import app.grapheneos.backup.source.d2d.data.model.PhoneId
+import app.grapheneos.backup.source.d2d.data.model.SourcePhone
 import app.grapheneos.backup.ui.connect.screen.model.ConnectEffect
 import app.grapheneos.backup.ui.connect.screen.model.ConnectUiState
 import app.grapheneos.backup.ui.connect.screen.model.TransferStage
@@ -19,12 +20,12 @@ import app.grapheneos.backup.ui.navigation.currentWindowLayout
 import kotlinx.collections.immutable.persistentListOf
 
 private val PreviewPhone = SourcePhone(
-    id = "1",
+    id = PhoneId(value = "1"),
     name = "Galaxy S21",
 )
 
 private val PreviewOtherPhone = SourcePhone(
-    id = "2",
+    id = PhoneId(value = "2"),
     name = "Galaxy A54",
 )
 

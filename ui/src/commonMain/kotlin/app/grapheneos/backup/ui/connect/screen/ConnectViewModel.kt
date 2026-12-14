@@ -2,9 +2,10 @@ package app.grapheneos.backup.ui.connect.screen
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.grapheneos.backup.ui.connect.data.PhoneConnectionSource
-import app.grapheneos.backup.ui.connect.data.model.PhoneConnectionEvent
-import app.grapheneos.backup.ui.connect.data.model.SourcePhone
+import app.grapheneos.backup.source.d2d.data.PhoneConnectionSource
+import app.grapheneos.backup.source.d2d.data.model.PhoneConnectionEvent
+import app.grapheneos.backup.source.d2d.data.model.PhoneId
+import app.grapheneos.backup.source.d2d.data.model.SourcePhone
 import app.grapheneos.backup.ui.connect.screen.model.ConnectEffect
 import app.grapheneos.backup.ui.connect.screen.model.ConnectUiState
 import app.grapheneos.backup.ui.connect.screen.model.TransferStage
@@ -167,7 +168,7 @@ internal class ConnectViewModel(
         }
     }
 
-    private fun onReconnected(previousId: String, phone: SourcePhone) {
+    private fun onReconnected(previousId: PhoneId, phone: SourcePhone) {
         val current = _uiState.value
         val updated = current.withReconnected(previousId = previousId, phone = phone)
 
@@ -246,7 +247,7 @@ private fun ConnectUiState.toChoice(phones: List<SourcePhone>): ConnectUiState.C
     )
 }
 
-private fun ConnectUiState.Permission.withResult(id: String, granted: Boolean): ConnectUiState {
+private fun ConnectUiState.Permission.withResult(id: PhoneId, granted: Boolean): ConnectUiState {
     return when {
         phone.id != id -> this
         granted -> ConnectUiState.Connected(phone = phone, stage = next)
@@ -254,14 +255,14 @@ private fun ConnectUiState.Permission.withResult(id: String, granted: Boolean): 
     }
 }
 
-private fun ConnectUiState.Connected.withPhoneAccepted(id: String): ConnectUiState {
+private fun ConnectUiState.Connected.withPhoneAccepted(id: PhoneId): ConnectUiState {
     return when (phone.id) {
         id -> copy(stage = TransferStage.Reading)
         else -> this
     }
 }
 
-private fun SourcePhone.withReconnected(previousId: String, phone: SourcePhone): SourcePhone {
+private fun SourcePhone.withReconnected(previousId: PhoneId, phone: SourcePhone): SourcePhone {
     return when (id) {
         previousId -> phone
         else -> this
@@ -269,7 +270,7 @@ private fun SourcePhone.withReconnected(previousId: String, phone: SourcePhone):
 }
 
 private fun List<SourcePhone>.withReconnected(
-    previousId: String,
+    previousId: PhoneId,
     phone: SourcePhone,
 ): List<SourcePhone> {
     val replaced = map { current ->
@@ -279,7 +280,10 @@ private fun List<SourcePhone>.withReconnected(
     return (replaced + phone).distinctBy(SourcePhone::id)
 }
 
-private fun ConnectUiState.withReconnected(previousId: String, phone: SourcePhone): ConnectUiState {
+private fun ConnectUiState.withReconnected(
+    previousId: PhoneId,
+    phone: SourcePhone,
+): ConnectUiState {
     val swap = { current: SourcePhone ->
         current.withReconnected(previousId = previousId, phone = phone)
     }
@@ -302,7 +306,7 @@ private fun ConnectUiState.withReconnected(previousId: String, phone: SourcePhon
 }
 
 private fun ConnectUiState.Connected.toAccessAgain(
-    previousId: String,
+    previousId: PhoneId,
     phone: SourcePhone,
 ): ConnectUiState {
     return when (this.phone.id) {
@@ -316,7 +320,7 @@ private fun ConnectUiState.Connected.toAccessAgain(
     }
 }
 
-private fun ConnectUiState.isReadingInventory(phoneId: String): Boolean {
+private fun ConnectUiState.isReadingInventory(phoneId: PhoneId): Boolean {
     return when (this) {
         is ConnectUiState.Connected -> phone.id == phoneId && stage == TransferStage.Reading
         else -> false
