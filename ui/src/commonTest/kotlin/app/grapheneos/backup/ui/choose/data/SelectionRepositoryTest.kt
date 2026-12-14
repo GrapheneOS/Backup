@@ -5,6 +5,7 @@ import app.grapheneos.backup.source.d2d.data.model.DataCategory
 import app.grapheneos.backup.ui.choose.data.model.DataSelection
 import app.grapheneos.backup.ui.choose.data.model.MessagesPart
 import app.grapheneos.backup.ui.choose.data.model.MessagesSelection
+import app.grapheneos.backup.ui.navigation.ConnectionId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.test.TestResult
@@ -16,8 +17,92 @@ internal class SelectionRepositoryTest {
         return runTest {
             val repository = SelectionRepositoryImpl()
 
-            repository.observeSelection().test {
+            repository.observeSelection(connectionId = sampleConnectionId).test {
                 assertEquals(expected = DataSelection(), actual = awaitItem())
+            }
+        }
+    }
+
+    @Test
+    fun observeSelection_categoryChangedWhileObserved_emitsChange(): TestResult {
+        return runTest {
+            val repository = SelectionRepositoryImpl()
+
+            repository.observeSelection(connectionId = sampleConnectionId).test {
+                skipItems(count = 1)
+
+                repository.setCategoryChecked(
+                    connectionId = sampleConnectionId,
+                    category = DataCategory.PHOTOS,
+                    checked = false,
+                )
+
+                assertEquals(
+                    expected = DataSelection(
+                        checkedCategories = DataCategory.entries.toSet() - DataCategory.PHOTOS,
+                    ),
+                    actual = awaitItem(),
+                )
+            }
+        }
+    }
+
+    @Test
+    fun observeSelection_otherConnectionChanged_emitsNothing(): TestResult {
+        return runTest {
+            val repository = SelectionRepositoryImpl()
+
+            repository.observeSelection(connectionId = sampleConnectionId).test {
+                skipItems(count = 1)
+
+                repository.setCategoryChecked(
+                    connectionId = otherConnectionId,
+                    category = DataCategory.PHOTOS,
+                    checked = false,
+                )
+
+                expectNoEvents()
+            }
+        }
+    }
+
+    @Test
+    fun clearSelection_changedSelection_selectsEverythingAgain(): TestResult {
+        return runTest {
+            val repository = SelectionRepositoryImpl()
+
+            repository.setCategoryChecked(
+                connectionId = sampleConnectionId,
+                category = DataCategory.PHOTOS,
+                checked = false,
+            )
+            repository.clearSelection(connectionId = sampleConnectionId)
+
+            repository.observeSelection(connectionId = sampleConnectionId).test {
+                assertEquals(expected = DataSelection(), actual = awaitItem())
+            }
+        }
+    }
+
+    @Test
+    fun clearSelection_otherConnection_keepsItsSelection(): TestResult {
+        return runTest {
+            val repository = SelectionRepositoryImpl()
+
+            repository.setCategoryChecked(
+                connectionId = otherConnectionId,
+                category = DataCategory.PHOTOS,
+                checked = false,
+            )
+            repository.clearSelection(connectionId = sampleConnectionId)
+
+            repository.observeSelection(connectionId = otherConnectionId).test {
+                assertEquals(
+                    expected = DataSelection(
+                        checkedCategories = DataCategory.entries.toSet() - DataCategory.PHOTOS,
+                    ),
+                    actual = awaitItem(),
+                )
             }
         }
     }
@@ -27,9 +112,13 @@ internal class SelectionRepositoryTest {
         return runTest {
             val repository = SelectionRepositoryImpl()
 
-            repository.setCategoryChecked(category = DataCategory.PHOTOS, checked = false)
+            repository.setCategoryChecked(
+                connectionId = sampleConnectionId,
+                category = DataCategory.PHOTOS,
+                checked = false,
+            )
 
-            repository.observeSelection().test {
+            repository.observeSelection(connectionId = sampleConnectionId).test {
                 assertEquals(
                     expected = DataSelection(
                         checkedCategories = DataCategory.entries.toSet() - DataCategory.PHOTOS,
@@ -45,10 +134,18 @@ internal class SelectionRepositoryTest {
         return runTest {
             val repository = SelectionRepositoryImpl()
 
-            repository.setCategoryChecked(category = DataCategory.PHOTOS, checked = false)
-            repository.setCategoryChecked(category = DataCategory.PHOTOS, checked = true)
+            repository.setCategoryChecked(
+                connectionId = sampleConnectionId,
+                category = DataCategory.PHOTOS,
+                checked = false,
+            )
+            repository.setCategoryChecked(
+                connectionId = sampleConnectionId,
+                category = DataCategory.PHOTOS,
+                checked = true,
+            )
 
-            repository.observeSelection().test {
+            repository.observeSelection(connectionId = sampleConnectionId).test {
                 assertEquals(expected = DataSelection(), actual = awaitItem())
             }
         }
@@ -59,11 +156,23 @@ internal class SelectionRepositoryTest {
         return runTest {
             val repository = SelectionRepositoryImpl()
 
-            repository.setMessagesPartChecked(part = MessagesPart.CALLS, checked = false)
-            repository.setCategoryChecked(category = DataCategory.MESSAGES_CALLS, checked = false)
-            repository.setCategoryChecked(category = DataCategory.MESSAGES_CALLS, checked = true)
+            repository.setMessagesPartChecked(
+                connectionId = sampleConnectionId,
+                part = MessagesPart.CALLS,
+                checked = false,
+            )
+            repository.setCategoryChecked(
+                connectionId = sampleConnectionId,
+                category = DataCategory.MESSAGES_CALLS,
+                checked = false,
+            )
+            repository.setCategoryChecked(
+                connectionId = sampleConnectionId,
+                category = DataCategory.MESSAGES_CALLS,
+                checked = true,
+            )
 
-            repository.observeSelection().test {
+            repository.observeSelection(connectionId = sampleConnectionId).test {
                 assertEquals(
                     expected = DataSelection(messages = MessagesSelection(calls = false)),
                     actual = awaitItem(),
@@ -78,9 +187,13 @@ internal class SelectionRepositoryTest {
             val repository = SelectionRepositoryImpl()
 
             repository.uncheckEveryMessagesPart()
-            repository.setCategoryChecked(category = DataCategory.MESSAGES_CALLS, checked = true)
+            repository.setCategoryChecked(
+                connectionId = sampleConnectionId,
+                category = DataCategory.MESSAGES_CALLS,
+                checked = true,
+            )
 
-            repository.observeSelection().test {
+            repository.observeSelection(connectionId = sampleConnectionId).test {
                 assertEquals(expected = DataSelection(), actual = awaitItem())
             }
         }
@@ -91,9 +204,13 @@ internal class SelectionRepositoryTest {
         return runTest {
             val repository = SelectionRepositoryImpl()
 
-            repository.setMessagesPartChecked(part = MessagesPart.CALLS, checked = false)
+            repository.setMessagesPartChecked(
+                connectionId = sampleConnectionId,
+                part = MessagesPart.CALLS,
+                checked = false,
+            )
 
-            repository.observeSelection().test {
+            repository.observeSelection(connectionId = sampleConnectionId).test {
                 assertEquals(
                     expected = DataSelection(messages = MessagesSelection(calls = false)),
                     actual = awaitItem(),
@@ -107,10 +224,18 @@ internal class SelectionRepositoryTest {
         return runTest {
             val repository = SelectionRepositoryImpl()
 
-            repository.setCategoryChecked(category = DataCategory.MESSAGES_CALLS, checked = false)
-            repository.setMessagesPartChecked(part = MessagesPart.CALLS, checked = true)
+            repository.setCategoryChecked(
+                connectionId = sampleConnectionId,
+                category = DataCategory.MESSAGES_CALLS,
+                checked = false,
+            )
+            repository.setMessagesPartChecked(
+                connectionId = sampleConnectionId,
+                part = MessagesPart.CALLS,
+                checked = true,
+            )
 
-            repository.observeSelection().test {
+            repository.observeSelection(connectionId = sampleConnectionId).test {
                 assertEquals(
                     expected = DataSelection(messages = MessagesSelection(sms = false)),
                     actual = awaitItem(),
@@ -124,11 +249,23 @@ internal class SelectionRepositoryTest {
         return runTest {
             val repository = SelectionRepositoryImpl()
 
-            repository.setMessagesPartChecked(part = MessagesPart.ATTACHMENTS, checked = false)
-            repository.setCategoryChecked(category = DataCategory.MESSAGES_CALLS, checked = false)
-            repository.setMessagesPartChecked(part = MessagesPart.SMS, checked = true)
+            repository.setMessagesPartChecked(
+                connectionId = sampleConnectionId,
+                part = MessagesPart.ATTACHMENTS,
+                checked = false,
+            )
+            repository.setCategoryChecked(
+                connectionId = sampleConnectionId,
+                category = DataCategory.MESSAGES_CALLS,
+                checked = false,
+            )
+            repository.setMessagesPartChecked(
+                connectionId = sampleConnectionId,
+                part = MessagesPart.SMS,
+                checked = true,
+            )
 
-            repository.observeSelection().test {
+            repository.observeSelection(connectionId = sampleConnectionId).test {
                 assertEquals(
                     expected = DataSelection(
                         messages = MessagesSelection(attachments = false, calls = false),
@@ -146,7 +283,7 @@ internal class SelectionRepositoryTest {
 
             repository.uncheckEveryMessagesPart()
 
-            repository.observeSelection().test {
+            repository.observeSelection(connectionId = sampleConnectionId).test {
                 assertEquals(
                     expected = everyCategoryButMessages,
                     actual = awaitItem().checkedCategories,
@@ -162,7 +299,7 @@ internal class SelectionRepositoryTest {
 
             repository.uncheckEveryMessagesPart()
 
-            repository.observeSelection().test {
+            repository.observeSelection(connectionId = sampleConnectionId).test {
                 assertEquals(
                     expected = MessagesSelection(sms = false, attachments = false, calls = false),
                     actual = awaitItem().messages,
@@ -177,14 +314,22 @@ internal class SelectionRepositoryTest {
             val repository = SelectionRepositoryImpl()
 
             repository.uncheckEveryMessagesPart()
-            repository.setMessagesPartChecked(part = MessagesPart.SMS, checked = true)
+            repository.setMessagesPartChecked(
+                connectionId = sampleConnectionId,
+                part = MessagesPart.SMS,
+                checked = true,
+            )
 
-            repository.observeSelection().test {
+            repository.observeSelection(connectionId = sampleConnectionId).test {
                 assertEquals(
                     expected = MessagesSelection(attachments = false, calls = false),
                     actual = awaitItem().messages,
                 )
             }
         }
+    }
+
+    private companion object {
+        val otherConnectionId = ConnectionId(value = "other connection")
     }
 }
