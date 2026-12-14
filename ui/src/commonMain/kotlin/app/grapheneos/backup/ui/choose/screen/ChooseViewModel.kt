@@ -10,6 +10,7 @@ import app.grapheneos.backup.ui.choose.data.FreeSpaceSource
 import app.grapheneos.backup.ui.choose.data.SelectionRepository
 import app.grapheneos.backup.ui.choose.screen.model.ChooseEffect
 import app.grapheneos.backup.ui.choose.screen.model.ChooseUiState
+import app.grapheneos.backup.ui.navigation.ConnectionId
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -36,6 +37,7 @@ internal interface ChooseScreenModel {
 }
 
 internal class ChooseViewModel(
+    private val connectionId: ConnectionId,
     private val inventorySource: InventorySource,
     private val freeSpaceSource: FreeSpaceSource,
     private val selectionRepository: SelectionRepository,
@@ -75,7 +77,11 @@ internal class ChooseViewModel(
     }
 
     override fun onCategoryCheckedChange(category: DataCategory, checked: Boolean) {
-        selectionRepository.setCategoryChecked(category = category, checked = checked)
+        selectionRepository.setCategoryChecked(
+            connectionId = connectionId,
+            category = category,
+            checked = checked,
+        )
     }
 
     override fun onStartTransferClick() {
@@ -90,12 +96,16 @@ internal class ChooseViewModel(
         inventoryAttempts.update { attempts -> attempts + 1 }
     }
 
+    override fun onCleared() {
+        selectionRepository.clearSelection(connectionId = connectionId)
+    }
+
     private suspend fun collectInventory() {
         combine(
             // combine waits for both flows, so start with an empty list: the switches then react
             // before the other phone has counted anything.
             flow = inventorySource.observeInventory().onStart { emit(emptyList()) },
-            flow2 = selectionRepository.observeSelection(),
+            flow2 = selectionRepository.observeSelection(connectionId = connectionId),
             transform = ::Pair,
         ).catch { cause ->
             when (cause) {

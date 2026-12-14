@@ -1,5 +1,6 @@
 package app.grapheneos.backup.ui.choose.screen
 
+import androidx.lifecycle.ViewModelStore
 import app.grapheneos.backup.source.d2d.data.model.DataCategory
 import app.grapheneos.backup.ui.choose.data.FULL_INVENTORY_BYTES
 import app.grapheneos.backup.ui.choose.data.SelectionRepository
@@ -8,10 +9,12 @@ import app.grapheneos.backup.ui.choose.data.contactsInventory
 import app.grapheneos.backup.ui.choose.data.fullInventory
 import app.grapheneos.backup.ui.choose.data.inventoryUpdates
 import app.grapheneos.backup.ui.choose.data.photosInventory
+import app.grapheneos.backup.ui.choose.data.sampleConnectionId
 import app.grapheneos.backup.ui.choose.screen.model.CategorySummary
 import app.grapheneos.backup.ui.choose.screen.model.CategoryUiModel
 import app.grapheneos.backup.ui.choose.screen.model.MessagesCallsIncluded
 import app.grapheneos.backup.ui.choose.screen.model.StorageSelection
+import app.grapheneos.backup.ui.testutil.createViewModel
 import app.grapheneos.backup.ui.testutil.runViewModelTest
 import dev.mokkery.spy
 import dev.mokkery.verify
@@ -215,10 +218,30 @@ internal class ChooseViewModelTest {
 
             verify {
                 selectionRepository.setCategoryChecked(
+                    connectionId = sampleConnectionId,
                     category = DataCategory.APPS,
                     checked = true,
                 )
             }
+        }
+    }
+
+    @Test
+    fun onCleared_screenLeft_clearsSelection(): TestResult {
+        return runViewModelTest { dispatcher ->
+            val selectionRepository = spy<SelectionRepository>(SelectionRepositoryImpl())
+            val store = ViewModelStore()
+
+            store.createViewModel {
+                createChooseViewModel(
+                    dispatcher = dispatcher,
+                    selectionRepository = selectionRepository,
+                )
+            }
+
+            store.clear()
+
+            verify { selectionRepository.clearSelection(connectionId = sampleConnectionId) }
         }
     }
 }

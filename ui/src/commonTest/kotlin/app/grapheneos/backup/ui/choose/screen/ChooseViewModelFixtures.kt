@@ -10,6 +10,7 @@ import app.grapheneos.backup.ui.choose.data.freeSpaceReadings
 import app.grapheneos.backup.ui.choose.data.inventoryUpdates
 import app.grapheneos.backup.ui.choose.data.messagesInventory
 import app.grapheneos.backup.ui.choose.data.model.DataSelection
+import app.grapheneos.backup.ui.choose.data.sampleConnectionId
 import app.grapheneos.backup.ui.choose.screen.model.CategorySummary
 import app.grapheneos.backup.ui.choose.screen.model.ChooseUiState
 import app.grapheneos.backup.ui.choose.screen.model.MessagesCallsIncluded
@@ -52,6 +53,7 @@ internal fun createChooseViewModel(
     }
 
     return ChooseViewModel(
+        connectionId = sampleConnectionId,
         inventorySource = inventorySource,
         freeSpaceSource = freeSpaceSource,
         selectionRepository = selectionRepository,
@@ -62,7 +64,8 @@ internal fun createChooseViewModel(
 
 internal fun selectionRepositoryOf(selection: ReceiveChannel<DataSelection>): SelectionRepository {
     return mock<SelectionRepository> {
-        every { observeSelection() } returns selection.receiveAsFlow()
+        every { observeSelection(connectionId = sampleConnectionId) } returns
+            selection.receiveAsFlow()
     }
 }
 
