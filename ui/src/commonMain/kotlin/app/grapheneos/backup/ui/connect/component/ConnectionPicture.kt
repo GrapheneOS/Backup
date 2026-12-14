@@ -35,31 +35,8 @@ internal fun ConnectionPicture(
     state: ConnectUiState,
     modifier: Modifier = Modifier,
 ) {
-    val receiverActive = when (state) {
-        is ConnectUiState.Permission,
-        is ConnectUiState.AccessAgain,
-        is ConnectUiState.Declined,
-        -> true
-
-        else -> false
-    }
-    val senderActive = when (state) {
-        ConnectUiState.NotFound,
-        is ConnectUiState.Permission,
-        is ConnectUiState.AccessAgain,
-        is ConnectUiState.Declined,
-        -> false
-
-        else -> true
-    }
-    val searching = when (state) {
-        ConnectUiState.Searching,
-        ConnectUiState.NotFound,
-        -> true
-
-        else -> false
-    }
-    val description = stringResource(state.pictureDescription())
+    val look = state.pictureLook()
+    val description = stringResource(look.description)
 
     Pane(
         modifier = modifier,
@@ -76,11 +53,11 @@ internal fun ConnectionPicture(
         ) {
             IllustratedPhone(
                 label = stringResource(Res.string.label_this_device),
-                active = receiverActive,
+                active = look.receiverActive,
             )
             IllustratedCable(
-                dashed = searching,
-                failed = state == ConnectUiState.NotFound,
+                dashed = look.searching,
+                failed = look.failed,
                 modifier = Modifier
                     .weight(
                         weight = 1f,
@@ -91,27 +68,66 @@ internal fun ConnectionPicture(
             )
             IllustratedPhone(
                 label = stringResource(Res.string.label_old_phone),
-                active = senderActive,
-                confirm = state is ConnectUiState.Connected,
+                active = look.senderActive,
+                confirm = look.confirm,
             )
         }
     }
 }
 
-private fun ConnectUiState.pictureDescription(): StringResource {
-    return when (this) {
-        ConnectUiState.Searching,
-        is ConnectUiState.Choose,
-        -> Res.string.connect_picture_searching
+private data class PictureLook(
+    val receiverActive: Boolean,
+    val senderActive: Boolean,
+    val searching: Boolean,
+    val failed: Boolean,
+    val confirm: Boolean,
+    val description: StringResource,
+)
 
-        ConnectUiState.NotFound -> Res.string.connect_picture_notfound
+private val SearchingLook = PictureLook(
+    receiverActive = false,
+    senderActive = true,
+    searching = true,
+    failed = false,
+    confirm = false,
+    description = Res.string.connect_picture_searching,
+)
+
+private val NotFoundLook = SearchingLook.copy(
+    senderActive = false,
+    failed = true,
+    description = Res.string.connect_picture_notfound,
+)
+
+private val ChooseLook = SearchingLook.copy(
+    searching = false,
+)
+
+private val PermissionLook = ChooseLook.copy(
+    receiverActive = true,
+    senderActive = false,
+    description = Res.string.connect_picture_permission,
+)
+
+private val ConfirmLook = ChooseLook.copy(
+    confirm = true,
+    description = Res.string.connect_picture_confirm,
+)
+
+private fun ConnectUiState.pictureLook(): PictureLook {
+    return when (this) {
+        ConnectUiState.Searching -> SearchingLook
+        ConnectUiState.NotFound -> NotFoundLook
+        is ConnectUiState.Choose -> ChooseLook
 
         is ConnectUiState.Permission,
         is ConnectUiState.AccessAgain,
         is ConnectUiState.Declined,
-        -> Res.string.connect_picture_permission
+        -> PermissionLook
 
-        is ConnectUiState.Connected -> Res.string.connect_picture_confirm
+        is ConnectUiState.Confirm,
+        is ConnectUiState.Reading,
+        -> ConfirmLook
     }
 }
 

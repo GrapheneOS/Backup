@@ -88,8 +88,6 @@ internal fun ConnectContent(
     onAllowAgainClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val reading = state is ConnectUiState.Connected && state.stage == TransferStage.Reading
-
     ScreenFrame(
         modifier = modifier,
     ) {
@@ -104,8 +102,8 @@ internal fun ConnectContent(
             )
         }
 
-        when {
-            reading -> {
+        when (state) {
+            is ConnectUiState.Reading -> {
                 ReadingStatus(
                     title = Res.string.connect_reading_title,
                     body = Res.string.connect_reading_body,
@@ -141,13 +139,7 @@ private fun ConnectionPanes(
     onAllowAgainClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val hasPicture = when (state) {
-        is ConnectUiState.Choose,
-        is ConnectUiState.Declined,
-        -> false
-
-        else -> true
-    }
+    val hasPicture = state.hasPicture()
     val besidePicture = expanded && hasPicture
     val headingStyle = when {
         besidePicture -> MaterialTheme.typography.headlineMediumEmphasized
@@ -205,6 +197,22 @@ private fun ConnectionPanes(
     }
 }
 
+private fun ConnectUiState.hasPicture(): Boolean {
+    return when (this) {
+        is ConnectUiState.Choose,
+        is ConnectUiState.Declined,
+        -> false
+
+        ConnectUiState.Searching,
+        ConnectUiState.NotFound,
+        is ConnectUiState.Permission,
+        is ConnectUiState.Confirm,
+        is ConnectUiState.Reading,
+        is ConnectUiState.AccessAgain,
+        -> true
+    }
+}
+
 @Composable
 private fun ConnectionHeading(
     state: ConnectUiState,
@@ -216,7 +224,8 @@ private fun ConnectionHeading(
         ConnectUiState.NotFound -> Res.string.connect_notfound_title
         is ConnectUiState.Choose -> Res.string.connect_choose_title
         is ConnectUiState.Permission -> Res.string.connect_permission_title
-        is ConnectUiState.Connected -> Res.string.connect_confirm_title
+        is ConnectUiState.Confirm -> Res.string.connect_confirm_title
+        is ConnectUiState.Reading -> Res.string.connect_reading_title
         is ConnectUiState.AccessAgain -> Res.string.connect_again_title
         is ConnectUiState.Declined -> Res.string.p_access_title
     }
@@ -294,9 +303,8 @@ private fun ConnectContentDeclinedPreview() {
 @Composable
 private fun ConnectContentConfirmPreview() {
     PreviewConnectContent(
-        state = ConnectUiState.Connected(
+        state = ConnectUiState.Confirm(
             phone = PreviewPhones.first(),
-            stage = TransferStage.Confirm,
         ),
     )
 }
@@ -305,9 +313,8 @@ private fun ConnectContentConfirmPreview() {
 @Composable
 private fun ConnectContentReadingPreview() {
     PreviewConnectContent(
-        state = ConnectUiState.Connected(
+        state = ConnectUiState.Reading(
             phone = PreviewPhones.first(),
-            stage = TransferStage.Reading,
         ),
     )
 }

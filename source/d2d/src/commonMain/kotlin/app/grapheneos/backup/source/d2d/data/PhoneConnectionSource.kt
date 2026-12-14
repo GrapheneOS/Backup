@@ -11,6 +11,9 @@ public interface PhoneConnectionSource {
      */
     public fun observeEvents(): Flow<PhoneConnectionEvent>
 
-    /** The system asks the user; the answer arrives as [PhoneConnectionEvent.PermissionResult]. */
+    /**
+     * The system asks the user; the answer arrives as [PhoneConnectionEvent.PermissionResult] unless
+     * the phone leaves the cable first.
+     */
     public fun requestPermission(phoneId: PhoneId)
 }

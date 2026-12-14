@@ -8,9 +8,7 @@ import app.grapheneos.backup.source.d2d.data.model.PhoneId
 import app.grapheneos.backup.source.d2d.data.model.SourcePhone
 import app.grapheneos.backup.ui.connect.screen.model.ConnectEffect
 import app.grapheneos.backup.ui.connect.screen.model.ConnectUiState
-import app.grapheneos.backup.ui.connect.screen.model.TransferStage
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -36,6 +34,7 @@ internal interface ConnectScreenModel {
 
 internal class ConnectViewModel(
     private val phoneConnectionSource: PhoneConnectionSource,
+    private val reducer: ConnectReducer,
     private val mainDispatcher: CoroutineDispatcher,
 ) : ViewModel(),
     ConnectScreenModel {
@@ -48,6 +47,9 @@ internal class ConnectViewModel(
 
     private var phonesOnCable = emptyList<SourcePhone>()
 
+    // A phone that confirmed won't confirm again until it leaves the cable.
+    private var confirmedPhoneId: PhoneId? = null
+
     private var searchTimeout: Job? = null
 
     init {
@@ -59,11 +61,7 @@ internal class ConnectViewModel(
     }
 
     override fun onPhoneClick(phone: SourcePhone) {
-        _uiState.updateFrom<ConnectUiState.Choose> { choice ->
-            val selected = choice.phones.find { it.id == phone.id } ?: choice.selected
-
-            choice.copy(selected = selected)
-        }
+        _uiState.update { current -> reducer.onPhoneClick(state = current, phone = phone) }
     }
 
     override fun onContinueClick() {
@@ -71,9 +69,9 @@ internal class ConnectViewModel(
 
         if (choice != null) {
             requestPermission(
-                request = ConnectUiState.Permission(
+                request = reducer.toPermission(
                     phone = choice.selected,
-                    next = TransferStage.Confirm,
+                    confirmedPhoneId = confirmedPhoneId,
                 ),
             )
         }
@@ -89,21 +87,37 @@ internal class ConnectViewModel(
         if (request == null) return
 
         when {
-            phonesOnCable.any { it.id == request.phone.id } -> requestPermission(request = request)
+            request.phone.isIn(phones = phonesOnCable) -> {
+                // A phone that left the cable since this request was made has to confirm again.
+                requestPermission(
+                    request = reducer.toPermission(
+                        phone = request.phone,
+                        confirmedPhoneId = confirmedPhoneId,
+                    ),
+                )
+            }
+
             else -> startSearch()
         }
     }
 
     override fun onCheckCableClick() {
         val request = (_uiState.value as? ConnectUiState.Declined)?.request ?: return
-        val declinedPhoneOnCable = phonesOnCable.any { it.id == request.phone.id }
-        // A choice restarts at the confirm stage, and a phone that confirmed won't confirm again.
-        val choiceLeft = request.next == TransferStage.Confirm && phonesOnCable.size > 1
+        // A phone that confirmed is mid-transfer, so wait for it instead of offering a choice.
+        val confirmed = request.phone.id == confirmedPhoneId
+        val choiceLeft = !confirmed && phonesOnCable.size > 1
 
         when {
-            !declinedPhoneOnCable -> startSearch()
-            choiceLeft -> _uiState.update { current -> current.toChoice(phones = phonesOnCable) }
-            else -> requestPermission(request = request)
+            !request.phone.isIn(phones = phonesOnCable) -> startSearch()
+
+            choiceLeft -> {
+                _uiState.update { current ->
+                    reducer.toChoice(state = current, phones = phonesOnCable)
+                }
+            }
+
+            // The phone that declined is still there, so wait until the cable is plugged in again.
+            else -> waitForDiscovery()
         }
     }
 
@@ -113,22 +127,16 @@ internal class ConnectViewModel(
         }
     }
 
-    private fun startSearch() {
+    private fun waitForDiscovery() {
         _uiState.update { ConnectUiState.Searching }
+        searchTimeout?.cancel()
 
-        // A phone that stayed on the cable sends no new discovery, so the search finds it at once.
-        when {
-            phonesOnCable.isNotEmpty() -> showPhonesOnCable()
-
-            else -> {
-                searchTimeout = viewModelScope.launch(mainDispatcher) {
-                    delay(SEARCH_TIMEOUT)
-                    _uiState.compareAndSet(
-                        expect = ConnectUiState.Searching,
-                        update = ConnectUiState.NotFound,
-                    )
-                }
-            }
+        searchTimeout = viewModelScope.launch(mainDispatcher) {
+            delay(SEARCH_TIMEOUT)
+            _uiState.compareAndSet(
+                expect = ConnectUiState.Searching,
+                update = ConnectUiState.NotFound,
+            )
         }
     }
 
@@ -137,23 +145,26 @@ internal class ConnectViewModel(
             is PhoneConnectionEvent.Discovery -> onDiscovery(phones = event.phones)
 
             is PhoneConnectionEvent.PermissionResult -> {
-                _uiState.updateFrom<ConnectUiState.Permission> { request ->
-                    request.withResult(id = event.id, granted = event.granted)
+                _uiState.update { current ->
+                    reducer.onPermissionResult(state = current, event = event)
                 }
             }
 
             is PhoneConnectionEvent.PhoneAccepted -> {
-                _uiState.updateFrom<ConnectUiState.Connected> { connected ->
-                    connected.withPhoneAccepted(id = event.id)
+                val current = _uiState.value
+                val updated = reducer.onPhoneAccepted(state = current, event = event)
+
+                _uiState.update { updated }
+
+                if (current is ConnectUiState.Confirm && updated is ConnectUiState.Reading) {
+                    confirmedPhoneId = updated.phone.id
                 }
             }
 
-            is PhoneConnectionEvent.Reconnected -> {
-                onReconnected(previousId = event.previousId, phone = event.phone)
-            }
+            is PhoneConnectionEvent.Reconnected -> onReconnected(event = event)
 
             is PhoneConnectionEvent.InventoryReady -> {
-                if (_uiState.value.isReadingInventory(phoneId = event.id)) {
+                if (_uiState.value.isReading(phoneId = event.id)) {
                     _effects.trySend(ConnectEffect.InventoryReady)
                 }
             }
@@ -163,41 +174,63 @@ internal class ConnectViewModel(
     private fun onDiscovery(phones: List<SourcePhone>) {
         phonesOnCable = phones.distinctBy(SourcePhone::id)
 
-        if (_uiState.value.isSearching()) {
-            showPhonesOnCable()
+        if (phonesOnCable.none { it.id == confirmedPhoneId }) {
+            confirmedPhoneId = null
+        }
+
+        if (_uiState.value.acceptsDiscovery(phones = phonesOnCable)) {
+            startSearch()
         }
     }
 
-    private fun onReconnected(previousId: PhoneId, phone: SourcePhone) {
+    private fun onReconnected(event: PhoneConnectionEvent.Reconnected) {
         val current = _uiState.value
-        val updated = current.withReconnected(previousId = previousId, phone = phone)
+        val updated = reducer.onReconnected(state = current, event = event)
 
         _uiState.update { updated }
+
+        if (confirmedPhoneId == event.previousId) {
+            confirmedPhoneId = event.phone.id
+        }
 
         // A prompt that is still open asks about the previous id, which can no longer answer.
         if (updated is ConnectUiState.Permission && updated != current) {
             phoneConnectionSource.requestPermission(phoneId = updated.phone.id)
         }
 
-        onDiscovery(phones = phonesOnCable.withReconnected(previousId = previousId, phone = phone))
+        onDiscovery(
+            phones = phonesOnCable.withReconnected(
+                previousId = event.previousId,
+                phone = event.phone,
+            ),
+        )
     }
 
-    private fun showPhonesOnCable() {
+    // A phone that stayed on the cable sends no new discovery, so the search finds it at once.
+    private fun startSearch() {
         searchTimeout?.cancel()
 
-        when (phonesOnCable.size) {
-            0 -> _uiState.update { ConnectUiState.NotFound }
+        // A phone that confirmed is mid-transfer, so it goes on before any other phone is offered.
+        val phone =
+            phonesOnCable.firstOrNull { it.id == confirmedPhoneId } ?: phonesOnCable.singleOrNull()
 
-            1 -> {
+        when {
+            phone != null -> {
                 requestPermission(
-                    request = ConnectUiState.Permission(
-                        phone = phonesOnCable.first(),
-                        next = TransferStage.Confirm,
+                    request = reducer.toPermission(
+                        phone = phone,
+                        confirmedPhoneId = confirmedPhoneId,
                     ),
                 )
             }
 
-            else -> _uiState.update { current -> current.toChoice(phones = phonesOnCable) }
+            phonesOnCable.isEmpty() -> waitForDiscovery()
+
+            else -> {
+                _uiState.update { current ->
+                    reducer.toChoice(state = current, phones = phonesOnCable)
+                }
+            }
         }
     }
 
@@ -208,64 +241,6 @@ internal class ConnectViewModel(
 
     private companion object {
         private val SEARCH_TIMEOUT = 30.seconds
-    }
-}
-
-private inline fun <reified T : ConnectUiState> MutableStateFlow<ConnectUiState>.updateFrom(
-    transform: (T) -> ConnectUiState,
-) {
-    update { current ->
-        when (current) {
-            is T -> transform(current)
-            else -> current
-        }
-    }
-}
-
-/** Whether a phone can still be picked, so a new discovery replaces this state. */
-private fun ConnectUiState.isSearching(): Boolean {
-    return when (this) {
-        ConnectUiState.Searching,
-        ConnectUiState.NotFound,
-        is ConnectUiState.Choose,
-        -> true
-
-        else -> false
-    }
-}
-
-private fun ConnectUiState.toChoice(phones: List<SourcePhone>): ConnectUiState.Choose {
-    val previous = when (this) {
-        is ConnectUiState.Choose -> selected.id
-        is ConnectUiState.Declined -> request.phone.id
-        else -> null
-    }
-
-    return ConnectUiState.Choose(
-        phones = phones.toPersistentList(),
-        selected = phones.find { it.id == previous } ?: phones.first(),
-    )
-}
-
-private fun ConnectUiState.Permission.withResult(id: PhoneId, granted: Boolean): ConnectUiState {
-    return when {
-        phone.id != id -> this
-        granted -> ConnectUiState.Connected(phone = phone, stage = next)
-        else -> ConnectUiState.Declined(request = this)
-    }
-}
-
-private fun ConnectUiState.Connected.withPhoneAccepted(id: PhoneId): ConnectUiState {
-    return when (phone.id) {
-        id -> copy(stage = TransferStage.Reading)
-        else -> this
-    }
-}
-
-private fun SourcePhone.withReconnected(previousId: PhoneId, phone: SourcePhone): SourcePhone {
-    return when (id) {
-        previousId -> phone
-        else -> this
     }
 }
 
@@ -280,49 +255,40 @@ private fun List<SourcePhone>.withReconnected(
     return (replaced + phone).distinctBy(SourcePhone::id)
 }
 
-private fun ConnectUiState.withReconnected(
-    previousId: PhoneId,
-    phone: SourcePhone,
-): ConnectUiState {
-    val swap = { current: SourcePhone ->
-        current.withReconnected(previousId = previousId, phone = phone)
-    }
+private fun SourcePhone.isIn(phones: List<SourcePhone>): Boolean {
+    return phones.any { it.id == id }
+}
 
+// A search goes on when the last phone leaves; a step with a phone restarts it when that one does.
+private fun ConnectUiState.acceptsDiscovery(phones: List<SourcePhone>): Boolean {
     return when (this) {
-        is ConnectUiState.Choose -> {
-            copy(phones = phones.map(swap).toPersistentList(), selected = swap(selected))
-        }
+        ConnectUiState.Searching,
+        ConnectUiState.NotFound,
+        -> phones.isNotEmpty()
 
-        is ConnectUiState.Permission -> copy(phone = swap(this.phone))
+        is ConnectUiState.Choose -> true
+        is ConnectUiState.Permission -> !phone.isIn(phones = phones)
+        is ConnectUiState.Confirm -> !phone.isIn(phones = phones)
+        is ConnectUiState.Reading -> !phone.isIn(phones = phones)
 
-        is ConnectUiState.Declined -> copy(request = request.copy(phone = swap(request.phone)))
-
-        is ConnectUiState.AccessAgain -> copy(request = request.copy(phone = swap(request.phone)))
-
-        is ConnectUiState.Connected -> toAccessAgain(previousId = previousId, phone = phone)
-
-        else -> this
+        // The user leaves these steps with their own action, which checks the cable.
+        is ConnectUiState.Declined,
+        is ConnectUiState.AccessAgain,
+        -> false
     }
 }
 
-private fun ConnectUiState.Connected.toAccessAgain(
-    previousId: PhoneId,
-    phone: SourcePhone,
-): ConnectUiState {
-    return when (this.phone.id) {
-        previousId -> {
-            ConnectUiState.AccessAgain(
-                request = ConnectUiState.Permission(phone = phone, next = stage),
-            )
-        }
-
-        else -> this
-    }
-}
-
-private fun ConnectUiState.isReadingInventory(phoneId: PhoneId): Boolean {
+private fun ConnectUiState.isReading(phoneId: PhoneId): Boolean {
     return when (this) {
-        is ConnectUiState.Connected -> phone.id == phoneId && stage == TransferStage.Reading
-        else -> false
+        is ConnectUiState.Reading -> phone.id == phoneId
+
+        ConnectUiState.Searching,
+        ConnectUiState.NotFound,
+        is ConnectUiState.Choose,
+        is ConnectUiState.Permission,
+        is ConnectUiState.Declined,
+        is ConnectUiState.Confirm,
+        is ConnectUiState.AccessAgain,
+        -> false
     }
 }

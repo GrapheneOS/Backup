@@ -6,7 +6,6 @@ import app.grapheneos.backup.ui.testutil.runViewModelTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -37,15 +36,14 @@ internal class ConnectViewModelSearchTest {
     }
 
     @Test
-    fun searchTimeout_previousSearchAfterRetry_keepsSearching(): TestResult {
+    fun searchTimeout_choiceEmptied_restartsTimeout(): TestResult {
         return runViewModelTest { dispatcher ->
             val events = phoneConnectionEvents()
             val viewModel = createConnectViewModel(dispatcher = dispatcher, events = events)
 
             advanceTimeBy(HALF_SEARCH_TIMEOUT)
+            events.send(PhoneConnectionEvent.Discovery(phones = listOf(firstPhone, secondPhone)))
             events.send(PhoneConnectionEvent.Discovery(phones = emptyList()))
-            runCurrent()
-            viewModel.onSearchAgainClick()
             advanceTimeBy(HALF_SEARCH_TIMEOUT)
             runCurrent()
 
@@ -69,7 +67,7 @@ internal class ConnectViewModelSearchTest {
     }
 
     @Test
-    fun discovery_noPhones_showsNotFound(): TestResult {
+    fun discovery_emptyWhileSearching_keepsSearching(): TestResult {
         return runViewModelTest { dispatcher ->
             val events = phoneConnectionEvents()
             val viewModel = createConnectViewModel(dispatcher = dispatcher, events = events)
@@ -77,7 +75,36 @@ internal class ConnectViewModelSearchTest {
             events.send(PhoneConnectionEvent.Discovery(phones = emptyList()))
             runCurrent()
 
+            assertEquals(expected = ConnectUiState.Searching, actual = viewModel.uiState.value)
+        }
+    }
+
+    @Test
+    fun searchTimeout_emptyDiscoveryWhileSearching_showsNotFound(): TestResult {
+        return runViewModelTest { dispatcher ->
+            val events = phoneConnectionEvents()
+            val viewModel = createConnectViewModel(dispatcher = dispatcher, events = events)
+
+            advanceTimeBy(HALF_SEARCH_TIMEOUT)
+            events.send(PhoneConnectionEvent.Discovery(phones = emptyList()))
+            advanceTimeBy(HALF_SEARCH_TIMEOUT)
+            runCurrent()
+
             assertEquals(expected = ConnectUiState.NotFound, actual = viewModel.uiState.value)
+        }
+    }
+
+    @Test
+    fun discovery_allChoicesLeft_searchesAgain(): TestResult {
+        return runViewModelTest { dispatcher ->
+            val events = phoneConnectionEvents()
+            val viewModel = createConnectViewModel(dispatcher = dispatcher, events = events)
+
+            events.send(PhoneConnectionEvent.Discovery(phones = listOf(firstPhone, secondPhone)))
+            events.send(PhoneConnectionEvent.Discovery(phones = emptyList()))
+            runCurrent()
+
+            assertEquals(expected = ConnectUiState.Searching, actual = viewModel.uiState.value)
         }
     }
 
@@ -115,7 +142,7 @@ internal class ConnectViewModelSearchTest {
             val events = phoneConnectionEvents()
             val viewModel = createConnectViewModel(dispatcher = dispatcher, events = events)
 
-            events.send(PhoneConnectionEvent.Discovery(phones = emptyList()))
+            advanceTimeBy(SEARCH_TIMEOUT)
             runCurrent()
             viewModel.onSearchAgainClick()
 
@@ -138,7 +165,6 @@ internal class ConnectViewModelSearchTest {
     }
 
     private companion object {
-        private val SEARCH_TIMEOUT = 30.seconds
         private val HALF_SEARCH_TIMEOUT = SEARCH_TIMEOUT / 2
     }
 }

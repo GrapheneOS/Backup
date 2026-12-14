@@ -64,9 +64,8 @@ internal class ConnectViewModelReconnectTest {
             runCurrent()
 
             assertEquals(
-                expected = ConnectUiState.Connected(
+                expected = ConnectUiState.Confirm(
                     phone = firstPhone,
-                    stage = TransferStage.Confirm,
                 ),
                 actual = viewModel.uiState.value,
             )
@@ -106,9 +105,8 @@ internal class ConnectViewModelReconnectTest {
             runCurrent()
 
             assertEquals(
-                expected = ConnectUiState.Connected(
+                expected = ConnectUiState.Reading(
                     phone = secondPhone,
-                    stage = TransferStage.Reading,
                 ),
                 actual = viewModel.uiState.value,
             )

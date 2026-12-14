@@ -149,22 +149,6 @@ internal class ConnectViewModelChooseTest {
     }
 
     @Test
-    fun discovery_permissionRequested_isIgnored(): TestResult {
-        return runViewModelTest { dispatcher ->
-            val events = phoneConnectionEvents()
-            val viewModel = createConnectViewModel(dispatcher = dispatcher, events = events)
-
-            events.send(PhoneConnectionEvent.Discovery(phones = listOf(firstPhone, secondPhone)))
-            runCurrent()
-            viewModel.onContinueClick()
-            events.send(PhoneConnectionEvent.Discovery(phones = emptyList()))
-            runCurrent()
-
-            assertEquals(expected = firstPhoneConfirmRequest, actual = viewModel.uiState.value)
-        }
-    }
-
-    @Test
     fun discovery_choiceShrinksToOnePhone_requestsPermissionForThatPhone(): TestResult {
         return runViewModelTest { dispatcher ->
             val events = phoneConnectionEvents()
