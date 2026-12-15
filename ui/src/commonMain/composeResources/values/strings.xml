@@ -26,10 +26,8 @@
     <string name="connect_step_unlock_device">Unlock the other phone</string>
     <string name="connect_status_searching">Looking for the phone…</string>
     <string name="connect_choose_title">Which one is the other phone?</string>
-    <plurals name="connect_choose_body">
-        <item quantity="one">%1$d device found. Pick the one to copy from.</item>
-        <item quantity="other">%1$d devices found. Pick the one to copy from.</item>
-    </plurals>
+    <string name="connect_choose_body_one">%1$d device found. Pick the one to copy from.</string>
+    <string name="connect_choose_body_other">%1$d devices found. Pick the one to copy from.</string>
     <string name="connect_notfound_title">Phone not found</string>
     <string name="connect_notfound_cable">Does the cable carry data?</string>
     <string name="connect_notfound_cable_sub">Charge-only cables won’t work</string>
