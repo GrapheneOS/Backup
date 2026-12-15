@@ -7,7 +7,7 @@ import app.grapheneos.backup.ui.connect.screen.model.ConnectUiState
 import app.grapheneos.backup.ui.resources.Res
 import app.grapheneos.backup.ui.resources.connect_again_body_device
 import app.grapheneos.backup.ui.resources.connect_again_title
-import app.grapheneos.backup.ui.resources.connect_choose_body
+import app.grapheneos.backup.ui.resources.connect_choose_body_other
 import app.grapheneos.backup.ui.resources.connect_confirm_status
 import app.grapheneos.backup.ui.resources.connect_notfound_cable
 import app.grapheneos.backup.ui.resources.connect_notfound_cable_sub
@@ -20,7 +20,6 @@ import app.grapheneos.backup.ui.resources.connect_step_cable_device
 import app.grapheneos.backup.ui.resources.connect_step_unlock_device
 import app.grapheneos.backup.ui.resources.p_access_body
 import kotlin.test.Test
-import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -37,7 +36,7 @@ internal class ConnectScreenStateTest {
 
             setConnectScreen(screenModel = screenModel)
 
-            onNodeWithText(getPluralString(Res.plurals.connect_choose_body, phoneCount, phoneCount))
+            onNodeWithText(getString(Res.string.connect_choose_body_other, phoneCount))
                 .assertIsDisplayed()
         }
     }

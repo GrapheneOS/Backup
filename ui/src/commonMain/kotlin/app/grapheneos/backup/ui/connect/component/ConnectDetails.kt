@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import app.grapheneos.backup.source.d2d.data.model.SourcePhone
 import app.grapheneos.backup.ui.common.components.Note
 import app.grapheneos.backup.ui.common.components.WaitingStatus
+import app.grapheneos.backup.ui.common.components.format.englishPluralOf
 import app.grapheneos.backup.ui.common.components.keyboardFocusRing
 import app.grapheneos.backup.ui.common.components.segmentedListItemColors
 import app.grapheneos.backup.ui.common.components.segmentedListItemShape
@@ -39,7 +40,8 @@ import app.grapheneos.backup.ui.common.icons.UsbIcon
 import app.grapheneos.backup.ui.connect.screen.model.ConnectUiState
 import app.grapheneos.backup.ui.resources.Res
 import app.grapheneos.backup.ui.resources.connect_again_body_device
-import app.grapheneos.backup.ui.resources.connect_choose_body
+import app.grapheneos.backup.ui.resources.connect_choose_body_one
+import app.grapheneos.backup.ui.resources.connect_choose_body_other
 import app.grapheneos.backup.ui.resources.connect_confirm_note
 import app.grapheneos.backup.ui.resources.connect_confirm_status
 import app.grapheneos.backup.ui.resources.connect_notfound_cable
@@ -51,7 +53,6 @@ import app.grapheneos.backup.ui.resources.connect_step_cable_device
 import app.grapheneos.backup.ui.resources.connect_step_unlock_device
 import app.grapheneos.backup.ui.resources.p_access_body
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val CHECKLIST_ITEM_COUNT = 3
@@ -257,13 +258,18 @@ private fun PhoneList(
     modifier: Modifier = Modifier,
 ) {
     val phoneCount = state.phones.size
+    val body = englishPluralOf(
+        count = phoneCount,
+        one = Res.string.connect_choose_body_one,
+        other = Res.string.connect_choose_body_other,
+    )
 
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
-            text = pluralStringResource(Res.plurals.connect_choose_body, phoneCount, phoneCount),
+            text = stringResource(body, phoneCount),
         )
         Column(
             modifier = Modifier
