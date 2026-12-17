@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import app.grapheneos.backup.source.d2d.data.model.PhoneId
 import app.grapheneos.backup.source.d2d.data.model.SourcePhone
 import app.grapheneos.backup.ui.common.components.PrimaryAction
+import app.grapheneos.backup.ui.common.components.SmallActionHeight
 import app.grapheneos.backup.ui.common.components.WaitingStatus
 import app.grapheneos.backup.ui.common.icons.RefreshIcon
 import app.grapheneos.backup.ui.connect.screen.model.ConnectUiState

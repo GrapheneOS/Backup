@@ -39,6 +39,10 @@ kotlin {
                 languageSettings.optIn("kotlinx.coroutines.ExperimentalCoroutinesApi")
             }
 
+        getByName("androidHostTest") {
+            languageSettings.optIn("androidx.compose.ui.test.ExperimentalTestApi")
+        }
+
         androidMain.dependencies {
             implementation(libs.androidx.adaptive)
             implementation(libs.koin.compose.viewmodel)

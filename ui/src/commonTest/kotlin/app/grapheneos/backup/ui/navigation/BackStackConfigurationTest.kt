@@ -1,7 +1,9 @@
 package app.grapheneos.backup.ui.navigation
 
 import androidx.navigation3.runtime.NavKey
+import app.grapheneos.backup.ui.choose.navigation.ChooseDataNavKey
 import app.grapheneos.backup.ui.connect.navigation.ConnectPhoneNavKey
+import app.grapheneos.backup.ui.connect.navigation.ConnectionId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.serialization.serializer
@@ -49,7 +51,7 @@ internal class BackStackConfigurationTest {
 
         val serializer = backStackConfiguration.serializersModule.getPolymorphic(
             baseClass = NavKey::class,
-            value = ConnectPhoneNavKey,
+            value = ConnectPhoneNavKey(connectionId = ConnectionId(value = "1")),
         )
 
         assertEquals(
@@ -61,6 +63,36 @@ internal class BackStackConfigurationTest {
     @Test
     fun backStackConfiguration_connectPhoneSerialName_hasSerializerToRestore() {
         val serialName = serializer<ConnectPhoneNavKey>().descriptor.serialName
+
+        val deserializer = backStackConfiguration.serializersModule.getPolymorphic(
+            baseClass = NavKey::class,
+            serializedClassName = serialName,
+        )
+
+        assertEquals(
+            expected = serialName,
+            actual = deserializer?.descriptor?.serialName,
+        )
+    }
+
+    @Test
+    fun backStackConfiguration_chooseDataKey_hasSerializerToSave() {
+        val serialName = serializer<ChooseDataNavKey>().descriptor.serialName
+
+        val serializer = backStackConfiguration.serializersModule.getPolymorphic(
+            baseClass = NavKey::class,
+            value = ChooseDataNavKey(connectionId = ConnectionId(value = "1")),
+        )
+
+        assertEquals(
+            expected = serialName,
+            actual = serializer?.descriptor?.serialName,
+        )
+    }
+
+    @Test
+    fun backStackConfiguration_chooseDataSerialName_hasSerializerToRestore() {
+        val serialName = serializer<ChooseDataNavKey>().descriptor.serialName
 
         val deserializer = backStackConfiguration.serializersModule.getPolymorphic(
             baseClass = NavKey::class,
