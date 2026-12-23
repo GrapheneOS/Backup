@@ -18,6 +18,7 @@ internal class NavigationReducerImplTest {
 
         reducer.push(
             backStack = backStack,
+            from = BackupNavKey.Start,
             destination = TestNavKey,
         )
 
@@ -33,7 +34,24 @@ internal class NavigationReducerImplTest {
 
         reducer.push(
             backStack = backStack,
+            from = TestNavKey,
             destination = TestNavKey,
+        )
+
+        assertEquals(
+            expected = listOf<NavKey>(BackupNavKey.Start, TestNavKey),
+            actual = backStack,
+        )
+    }
+
+    @Test
+    fun push_fromCoveredDestination_keepsBackStack() {
+        val backStack = mutableListOf<NavKey>(BackupNavKey.Start, TestNavKey)
+
+        reducer.push(
+            backStack = backStack,
+            from = BackupNavKey.Start,
+            destination = SecondTestNavKey,
         )
 
         assertEquals(
@@ -90,6 +108,7 @@ internal class NavigationReducerImplTest {
 
         reducer.replaceTop(
             backStack = backStack,
+            from = TestNavKey,
             destination = SecondTestNavKey,
         )
 
@@ -100,16 +119,17 @@ internal class NavigationReducerImplTest {
     }
 
     @Test
-    fun replaceTop_emptyBackStack_addsDestination() {
-        val backStack = mutableListOf<NavKey>()
+    fun replaceTop_fromRemovedDestination_keepsBackStack() {
+        val backStack = mutableListOf<NavKey>(BackupNavKey.Start)
 
         reducer.replaceTop(
             backStack = backStack,
-            destination = TestNavKey,
+            from = TestNavKey,
+            destination = SecondTestNavKey,
         )
 
         assertEquals(
-            expected = listOf<NavKey>(TestNavKey),
+            expected = listOf<NavKey>(BackupNavKey.Start),
             actual = backStack,
         )
     }
