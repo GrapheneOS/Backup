@@ -5,6 +5,7 @@ import androidx.navigation3.runtime.NavKey
 internal interface NavigationReducer {
     fun push(
         backStack: MutableList<NavKey>,
+        from: NavKey,
         destination: NavKey,
     )
 
@@ -14,6 +15,7 @@ internal interface NavigationReducer {
 
     fun replaceTop(
         backStack: MutableList<NavKey>,
+        from: NavKey,
         destination: NavKey,
     )
 
@@ -26,9 +28,10 @@ internal interface NavigationReducer {
 internal class NavigationReducerImpl : NavigationReducer {
     override fun push(
         backStack: MutableList<NavKey>,
+        from: NavKey,
         destination: NavKey,
     ) {
-        if (destination != backStack.lastOrNull()) {
+        if (from == backStack.lastOrNull() && destination != from) {
             backStack.add(destination)
         }
     }
@@ -47,11 +50,11 @@ internal class NavigationReducerImpl : NavigationReducer {
 
     override fun replaceTop(
         backStack: MutableList<NavKey>,
+        from: NavKey,
         destination: NavKey,
     ) {
-        when {
-            backStack.isEmpty() -> backStack.add(destination)
-            else -> backStack[backStack.lastIndex] = destination
+        if (from == backStack.lastOrNull()) {
+            backStack[backStack.lastIndex] = destination
         }
     }
 

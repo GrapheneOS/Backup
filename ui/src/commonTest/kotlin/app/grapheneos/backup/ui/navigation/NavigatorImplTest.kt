@@ -23,11 +23,15 @@ internal class NavigatorImplTest {
 
     @Test
     fun push_always_appliesReducerToBackStack() {
-        navigator.push(SecondTestNavKey)
+        navigator.push(
+            from = TestNavKey,
+            destination = SecondTestNavKey,
+        )
 
         verify {
             navigationReducer.push(
                 backStack = backStack,
+                from = TestNavKey,
                 destination = SecondTestNavKey,
             )
         }
@@ -35,11 +39,15 @@ internal class NavigatorImplTest {
 
     @Test
     fun replaceTop_always_appliesReducerToBackStack() {
-        navigator.replaceTop(SecondTestNavKey)
+        navigator.replaceTop(
+            from = TestNavKey,
+            destination = SecondTestNavKey,
+        )
 
         verify {
             navigationReducer.replaceTop(
                 backStack = backStack,
+                from = TestNavKey,
                 destination = SecondTestNavKey,
             )
         }

@@ -9,13 +9,18 @@ import app.grapheneos.backup.ui.navigation.currentWindowLayout
 import app.grapheneos.backup.ui.start.screen.DeviceStartScreen
 
 internal fun EntryProviderScope<NavKey>.deviceStartEntries() {
-    entry<BackupNavKey.Start> {
+    entry<BackupNavKey.Start> { key ->
         val navigator = LocalNavigator.current
 
         // The computer option opens Restore, which the app doesn't have yet.
         DeviceStartScreen(
             layout = currentWindowLayout(),
-            onPhoneClick = { navigator.push(destination = ConnectPhoneNavKey) },
+            onPhoneClick = {
+                navigator.push(
+                    from = key,
+                    destination = ConnectPhoneNavKey,
+                )
+            },
             onComputerClick = {},
         )
     }

@@ -11,12 +11,23 @@ import androidx.navigation3.runtime.NavKey
 
 @Stable
 internal interface Navigator {
-    /** The destinations from the first to the one shown. Composition that reads it follows it. */
-    val backStack: List<NavKey>
+    /**
+     * Opens [destination] on top of [from]. Does nothing when [from] isn't the screen shown, such
+     * as after a quick second tap on the button that opens [destination].
+     */
+    fun push(
+        from: NavKey,
+        destination: NavKey,
+    )
 
-    fun push(destination: NavKey)
-
-    fun replaceTop(destination: NavKey)
+    /**
+     * Shows [destination] instead of [from]. Does nothing when [from] isn't the screen shown, in
+     * case the event that calls this arrives just after the user pressed Back.
+     */
+    fun replaceTop(
+        from: NavKey,
+        destination: NavKey,
+    )
 
     /**
      * Replaces the whole back stack with [destinations], from the first to the one shown. An empty
@@ -30,20 +41,28 @@ internal interface Navigator {
 }
 
 internal class NavigatorImpl(
-    override val backStack: MutableList<NavKey>,
+    private val backStack: MutableList<NavKey>,
     private val navigationReducer: NavigationReducer,
     private val onFinish: () -> Unit,
 ) : Navigator {
-    override fun push(destination: NavKey) {
+    override fun push(
+        from: NavKey,
+        destination: NavKey,
+    ) {
         navigationReducer.push(
             backStack = backStack,
+            from = from,
             destination = destination,
         )
     }
 
-    override fun replaceTop(destination: NavKey) {
+    override fun replaceTop(
+        from: NavKey,
+        destination: NavKey,
+    ) {
         navigationReducer.replaceTop(
             backStack = backStack,
+            from = from,
             destination = destination,
         )
     }
