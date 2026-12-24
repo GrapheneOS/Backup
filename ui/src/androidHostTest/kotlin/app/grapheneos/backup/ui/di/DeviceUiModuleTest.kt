@@ -9,6 +9,7 @@ import app.grapheneos.backup.ui.choose.data.SelectionRepository
 import app.grapheneos.backup.ui.choose.data.sampleConnectionId
 import app.grapheneos.backup.ui.choose.messages.screen.MessagesCallsViewModel
 import app.grapheneos.backup.ui.choose.screen.ChooseViewModel
+import app.grapheneos.backup.ui.choose.settings.screen.SettingsViewModel
 import app.grapheneos.backup.ui.connect.screen.ConnectViewModel
 import app.grapheneos.backup.ui.testutil.runViewModelTest
 import kotlin.test.Test
@@ -120,6 +121,31 @@ internal class DeviceUiModuleTest {
             }
 
             val viewModel = application.koin.getOrNull<MessagesCallsViewModel>(
+                parameters = { parametersOf(sampleConnectionId) },
+            )
+            viewModel?.viewModelScope?.cancel()
+            application.close()
+
+            assertNotNull(actual = viewModel)
+        }
+    }
+
+    @Test
+    fun deviceUiModule_addedToUiModule_resolvesSettingsViewModel() {
+        runViewModelTest { dispatcher ->
+            val application = koinApplication {
+                modules(
+                    modules = listOf(
+                        uiModule,
+                        deviceUiModule,
+                        module {
+                            single<CoroutineDispatcher>(qualifier = IoDispatcher) { dispatcher }
+                        },
+                    ),
+                )
+            }
+
+            val viewModel = application.koin.getOrNull<SettingsViewModel>(
                 parameters = { parametersOf(sampleConnectionId) },
             )
             viewModel?.viewModelScope?.cancel()

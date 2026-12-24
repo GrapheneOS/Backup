@@ -15,6 +15,7 @@ import app.grapheneos.backup.ui.choose.messages.screen.MessagesCallsViewModel
 import app.grapheneos.backup.ui.choose.screen.ChooseReducer
 import app.grapheneos.backup.ui.choose.screen.ChooseReducerImpl
 import app.grapheneos.backup.ui.choose.screen.ChooseViewModel
+import app.grapheneos.backup.ui.choose.settings.screen.SettingsViewModel
 import app.grapheneos.backup.ui.connect.screen.ConnectReducer
 import app.grapheneos.backup.ui.connect.screen.ConnectReducerImpl
 import app.grapheneos.backup.ui.connect.screen.ConnectViewModel
@@ -64,6 +65,15 @@ public val deviceUiModule: Module = module {
 
     viewModel { parameters ->
         MessagesCallsViewModel(
+            connectionId = parameters.get(),
+            inventorySource = get(),
+            selectionRepository = get(),
+            mainDispatcher = get(qualifier = MainDispatcher),
+        )
+    }
+
+    viewModel { parameters ->
+        SettingsViewModel(
             connectionId = parameters.get(),
             inventorySource = get(),
             selectionRepository = get(),
