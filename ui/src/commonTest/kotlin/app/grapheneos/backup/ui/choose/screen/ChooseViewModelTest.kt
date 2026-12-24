@@ -108,7 +108,11 @@ internal class ChooseViewModelTest {
                     CategorySummary.Apps(count = 3, withDataCount = 2, sizeBytes = 3_000),
                     CategorySummary.Photos(count = 8_412, sizeBytes = 4_000),
                     CategorySummary.Files(sizeBytes = 5_000),
-                    CategorySummary.Settings(groupCount = 2, sizeBytes = 1_000),
+                    CategorySummary.Settings(
+                        groupCount = 2,
+                        selectedGroupCount = 2,
+                        sizeBytes = 1_000,
+                    ),
                 ),
                 actual = viewModel.choosing().categories.map(CategoryUiModel::summary),
             )

@@ -4,9 +4,12 @@ import app.grapheneos.backup.source.d2d.data.model.AppInventory
 import app.grapheneos.backup.source.d2d.data.model.CategoryInventory
 import app.grapheneos.backup.source.d2d.data.model.DataCategory
 import app.grapheneos.backup.source.d2d.data.model.Folder
+import app.grapheneos.backup.source.d2d.data.model.SettingsGroup
 import app.grapheneos.backup.ui.choose.data.model.DataSelection
+import app.grapheneos.backup.ui.choose.data.model.ItemSelection
 import app.grapheneos.backup.ui.choose.data.model.MessagesSelection
-import app.grapheneos.backup.ui.choose.data.model.orEverything
+import app.grapheneos.backup.ui.choose.data.model.includes
+import app.grapheneos.backup.ui.choose.data.model.withEmptySelectionsReset
 import app.grapheneos.backup.ui.choose.screen.model.CategorySummary
 import app.grapheneos.backup.ui.choose.screen.model.CategoryUiModel
 import app.grapheneos.backup.ui.choose.screen.model.MessagesCallsIncluded
@@ -19,8 +22,11 @@ internal fun categoriesOf(
     counted: List<CategoryInventory>,
     selection: DataSelection,
 ): ImmutableList<CategoryUiModel> {
+    // An emptied selection stays empty until its switch is turned on. Its row already shows
+    // everything, because that is what the switch would select.
+    val summarizedSelection = selection.withEmptySelectionsReset()
     val summaries = counted.associate { inventory ->
-        inventory.category to inventory.toSummary(selection = selection)
+        inventory.category to inventory.toSummary(selection = summarizedSelection)
     }
 
     return DataCategory.entries
@@ -100,32 +106,36 @@ private fun CategoryInventory.toSummary(selection: DataSelection): CategorySumma
 
         is CategoryInventory.Files -> CategorySummary.Files(sizeBytes = sizeBytes)
 
-        is CategoryInventory.Settings -> {
-            CategorySummary.Settings(
-                groupCount = groupBytes.size,
-                sizeBytes = sizeBytes,
-            )
-        }
+        is CategoryInventory.Settings -> toSummary(selection = selection.settings)
     }
 }
 
-// An emptied selection stays empty until its switch is turned on. Its row already shows everything,
-// because that is what the switch would select.
 private fun CategoryInventory.MessagesCalls.toSummary(
     selection: MessagesSelection,
 ): CategorySummary.MessagesCalls {
-    val shown = selection.orEverything()
     val selectedBytes = listOfNotNull(
-        smsBytes.takeIf { shown.sms },
-        attachmentBytes.takeIf { shown.includesAttachments() },
-        callBytes.takeIf { shown.calls },
+        smsBytes.takeIf { selection.sms },
+        attachmentBytes.takeIf { selection.includesAttachments() },
+        callBytes.takeIf { selection.calls },
     ).sum()
 
     return CategorySummary.MessagesCalls(
         smsCount = smsCount,
         callCount = callCount,
-        included = shown.toMessagesCallsIncluded(),
+        included = selection.toMessagesCallsIncluded(),
         sizeBytes = selectedBytes,
+    )
+}
+
+private fun CategoryInventory.Settings.toSummary(
+    selection: ItemSelection<SettingsGroup>,
+): CategorySummary.Settings {
+    val selectedGroupBytes = groupBytes.filterKeys { group -> selection.includes(item = group) }
+
+    return CategorySummary.Settings(
+        groupCount = groupBytes.size,
+        selectedGroupCount = selectedGroupBytes.size,
+        sizeBytes = selectedGroupBytes.values.sum(),
     )
 }
 

@@ -43,6 +43,7 @@ internal sealed interface CategorySummary {
     @Immutable
     data class Settings(
         val groupCount: Int,
+        val selectedGroupCount: Int,
         override val sizeBytes: Long,
     ) : CategorySummary
 }

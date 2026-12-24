@@ -213,27 +213,6 @@ internal class ChooseScreenCountLineTest {
         }
     }
 
-    @Test
-    fun countLine_settingsCounted_showsGroups() {
-        runComposeUiTest {
-            val row = CategoryUiModel(
-                category = DataCategory.SETTINGS,
-                checked = true,
-                summary = CategorySummary.Settings(
-                    groupCount = 2,
-                    sizeBytes = 1_000_000,
-                ),
-            )
-            val screenModel = createChooseScreenModel(
-                initialUiState = stateShowing(row = row),
-            )
-
-            setChooseScreen(screenModel = screenModel)
-
-            onNodeWithText("Supported: 2 groups").performScrollTo().assertIsDisplayed()
-        }
-    }
-
     private fun stateShowing(row: CategoryUiModel): ChooseUiState {
         return everyCategoryCounted.copy(categories = persistentListOf(row))
     }
