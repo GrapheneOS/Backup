@@ -1,10 +1,12 @@
 package app.grapheneos.backup.ui.choose.data.model
 
 import app.grapheneos.backup.source.d2d.data.model.DataCategory
+import app.grapheneos.backup.source.d2d.data.model.SettingsGroup
 
 internal data class DataSelection(
     val checkedCategories: Set<DataCategory> = DataCategory.entries.toSet(),
     val messages: MessagesSelection = MessagesSelection(),
+    val settings: ItemSelection<SettingsGroup> = ItemSelection.Everything,
 )
 
 // A switched-off category copies nothing, but keeps its selection for when it is switched on again.
@@ -16,6 +18,13 @@ internal fun DataSelection.messagesToCopy(): MessagesSelection {
     }
 }
 
+internal fun DataSelection.settingsToCopy(): ItemSelection<SettingsGroup> {
+    return when (DataCategory.SETTINGS) {
+        in checkedCategories -> settings
+        else -> ItemSelection.Only(items = emptySet())
+    }
+}
+
 internal fun DataSelection.withCategory(category: DataCategory, checked: Boolean): DataSelection {
     val categories = when {
         checked -> checkedCategories + category
@@ -23,4 +32,24 @@ internal fun DataSelection.withCategory(category: DataCategory, checked: Boolean
     }
 
     return copy(checkedCategories = categories)
+}
+
+internal fun DataSelection.withEmptySelectionsReset(): DataSelection {
+    return DataCategory.entries.fold(initial = this) { selection, category ->
+        selection.withSelectionResetIfEmpty(category = category)
+    }
+}
+
+internal fun DataSelection.withSelectionResetIfEmpty(category: DataCategory): DataSelection {
+    return when (category) {
+        DataCategory.MESSAGES_CALLS -> copy(messages = messages.orEverything())
+        DataCategory.SETTINGS -> copy(settings = settings.orEverything())
+
+        // Nothing inside these categories can be chosen yet.
+        DataCategory.CONTACTS,
+        DataCategory.APPS,
+        DataCategory.PHOTOS,
+        DataCategory.FILES,
+        -> this
+    }
 }

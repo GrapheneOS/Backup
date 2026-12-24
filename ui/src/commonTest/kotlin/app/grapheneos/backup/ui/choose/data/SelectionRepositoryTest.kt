@@ -200,6 +200,27 @@ internal class SelectionRepositoryTest {
     }
 
     @Test
+    fun setCategoryChecked_otherCategoryOn_keepsMessagesEmpty(): TestResult {
+        return runTest {
+            val repository = SelectionRepositoryImpl()
+
+            repository.uncheckEveryMessagesPart()
+            repository.setCategoryChecked(
+                connectionId = sampleConnectionId,
+                category = DataCategory.SETTINGS,
+                checked = true,
+            )
+
+            repository.observeSelection(connectionId = sampleConnectionId).test {
+                assertEquals(
+                    expected = MessagesSelection(sms = false, attachments = false, calls = false),
+                    actual = awaitItem().messages,
+                )
+            }
+        }
+    }
+
+    @Test
     fun setMessagesPartChecked_callsOff_keepsCategoryOn(): TestResult {
         return runTest {
             val repository = SelectionRepositoryImpl()

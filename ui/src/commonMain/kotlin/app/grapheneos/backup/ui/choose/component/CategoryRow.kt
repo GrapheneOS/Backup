@@ -63,6 +63,7 @@ import app.grapheneos.backup.ui.resources.choose_count_messages_other
 import app.grapheneos.backup.ui.resources.choose_count_photos
 import app.grapheneos.backup.ui.resources.choose_count_settings_one
 import app.grapheneos.backup.ui.resources.choose_count_settings_other
+import app.grapheneos.backup.ui.resources.choose_count_settings_partial
 import app.grapheneos.backup.ui.resources.choose_count_sms
 import app.grapheneos.backup.ui.resources.choose_counting
 import kotlinx.collections.immutable.persistentListOf
@@ -212,15 +213,9 @@ private fun countLine(
         }
 
         is CategorySummary.Settings -> {
-            val groups = formatCount(count = summary.groupCount)
-
-            val line = englishPluralOf(
-                count = summary.groupCount,
-                one = Res.string.choose_count_settings_one,
-                other = Res.string.choose_count_settings_other,
+            settingsCountLine(
+                summary = summary,
             )
-
-            stringResource(line, groups)
         }
     }
 }
@@ -271,6 +266,31 @@ private fun messagesCountLine(
             )
 
             stringResource(line, calls)
+        }
+    }
+}
+
+@Composable
+private fun settingsCountLine(
+    summary: CategorySummary.Settings,
+): String {
+    val groups = formatCount(count = summary.groupCount)
+
+    return when (summary.selectedGroupCount) {
+        summary.groupCount -> {
+            val line = englishPluralOf(
+                count = summary.groupCount,
+                one = Res.string.choose_count_settings_one,
+                other = Res.string.choose_count_settings_other,
+            )
+
+            stringResource(line, groups)
+        }
+
+        else -> {
+            val selectedGroups = formatCount(count = summary.selectedGroupCount)
+
+            stringResource(Res.string.choose_count_settings_partial, selectedGroups, groups)
         }
     }
 }

@@ -99,6 +99,7 @@ internal val everyCategoryCounted = ChooseUiState.Choosing(
             checked = true,
             summary = CategorySummary.Settings(
                 groupCount = 2,
+                selectedGroupCount = 2,
                 sizeBytes = 1_000_000,
             ),
         ),

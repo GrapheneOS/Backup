@@ -1,12 +1,16 @@
 package app.grapheneos.backup.ui.choose.data
 
 import app.grapheneos.backup.source.d2d.data.model.DataCategory
+import app.grapheneos.backup.source.d2d.data.model.SettingsGroup
 import app.grapheneos.backup.ui.choose.data.model.DataSelection
 import app.grapheneos.backup.ui.choose.data.model.MessagesPart
+import app.grapheneos.backup.ui.choose.data.model.isEmpty
 import app.grapheneos.backup.ui.choose.data.model.messagesToCopy
-import app.grapheneos.backup.ui.choose.data.model.orEverything
+import app.grapheneos.backup.ui.choose.data.model.settingsToCopy
 import app.grapheneos.backup.ui.choose.data.model.withCategory
+import app.grapheneos.backup.ui.choose.data.model.withItem
 import app.grapheneos.backup.ui.choose.data.model.withPart
+import app.grapheneos.backup.ui.choose.data.model.withSelectionResetIfEmpty
 import app.grapheneos.backup.ui.navigation.ConnectionId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +26,17 @@ internal interface SelectionRepository {
     // Switches the category on, or off once nothing in it is left. Switching SMS or calls on in a
     // switched-off category selects only that one, and attachments keep their value.
     fun setMessagesPartChecked(connectionId: ConnectionId, part: MessagesPart, checked: Boolean)
+
+    // Switches the category on, or off once no group in it is left. Switching a group on in a
+    // switched-off category selects only that group. supportedGroups is every group the other phone
+    // offers. ItemSelection.Everything doesn't list them, so without this parameter the repository
+    // couldn't tell which groups stay selected when the user turns one off.
+    fun setSettingsGroupChecked(
+        connectionId: ConnectionId,
+        group: SettingsGroup,
+        checked: Boolean,
+        supportedGroups: Set<SettingsGroup>,
+    )
 
     fun clearSelection(connectionId: ConnectionId)
 }
@@ -41,15 +56,12 @@ internal class SelectionRepositoryImpl : SelectionRepository {
         checked: Boolean,
     ) {
         updateSelection(connectionId = connectionId) { current ->
-            val switchesMessagesOn = checked && category == DataCategory.MESSAGES_CALLS
-            val messages = when {
-                switchesMessagesOn -> current.messages.orEverything()
-                else -> current.messages
-            }
+            val switched = current.withCategory(category = category, checked = checked)
 
-            current
-                .withCategory(category = category, checked = checked)
-                .copy(messages = messages)
+            when {
+                checked -> switched.withSelectionResetIfEmpty(category = category)
+                else -> switched
+            }
         }
     }
 
@@ -67,6 +79,28 @@ internal class SelectionRepositoryImpl : SelectionRepository {
                     checked = !messages.isEmpty(),
                 )
                 .copy(messages = messages)
+        }
+    }
+
+    override fun setSettingsGroupChecked(
+        connectionId: ConnectionId,
+        group: SettingsGroup,
+        checked: Boolean,
+        supportedGroups: Set<SettingsGroup>,
+    ) {
+        updateSelection(connectionId = connectionId) { current ->
+            val settings = current.settingsToCopy().withItem(
+                item = group,
+                checked = checked,
+                allItems = supportedGroups,
+            )
+
+            current
+                .withCategory(
+                    category = DataCategory.SETTINGS,
+                    checked = !settings.isEmpty(),
+                )
+                .copy(settings = settings)
         }
     }
 

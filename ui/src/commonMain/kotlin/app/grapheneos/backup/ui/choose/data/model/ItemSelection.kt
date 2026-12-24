@@ -1,0 +1,49 @@
+package app.grapheneos.backup.ui.choose.data.model
+
+internal sealed interface ItemSelection<out T> {
+    // Doesn't list the items: every selection starts with everything, before the other phone has
+    // counted what it has.
+    data object Everything : ItemSelection<Nothing>
+
+    data class Only<out T>(
+        val items: Set<T>,
+    ) : ItemSelection<T>
+}
+
+internal fun <T> ItemSelection<T>.includes(item: T): Boolean {
+    return when (this) {
+        ItemSelection.Everything -> true
+        is ItemSelection.Only -> item in items
+    }
+}
+
+internal fun ItemSelection<*>.isEmpty(): Boolean {
+    return when (this) {
+        ItemSelection.Everything -> false
+        is ItemSelection.Only -> items.isEmpty()
+    }
+}
+
+internal fun <T> ItemSelection<T>.orEverything(): ItemSelection<T> {
+    return when {
+        isEmpty() -> ItemSelection.Everything
+        else -> this
+    }
+}
+
+internal fun <T> ItemSelection<T>.withItem(
+    item: T,
+    checked: Boolean,
+    allItems: Set<T>,
+): ItemSelection<T> {
+    val current = allItems.filter { candidate -> includes(item = candidate) }.toSet()
+    val changed = when {
+        checked -> current + item
+        else -> current - item
+    }
+
+    return when (changed) {
+        allItems -> ItemSelection.Everything
+        else -> ItemSelection.Only(items = changed)
+    }
+}

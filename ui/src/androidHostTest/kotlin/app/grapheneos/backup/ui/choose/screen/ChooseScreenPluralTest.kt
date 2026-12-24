@@ -143,6 +143,7 @@ internal class ChooseScreenPluralTest {
             checked = true,
             summary = CategorySummary.Settings(
                 groupCount = count,
+                selectedGroupCount = count,
                 sizeBytes = 1_000_000,
             ),
         )
