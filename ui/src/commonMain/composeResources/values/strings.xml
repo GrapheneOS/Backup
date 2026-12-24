@@ -71,6 +71,8 @@
     <string name="choose_count_photos">%1$s · %2$s</string>
     <string name="choose_count_settings_one">Supported: %1$s group</string>
     <string name="choose_count_settings_other">Supported: %1$s groups</string>
+    <!-- With only one supported group the choice is never partial, so this needs no singular. -->
+    <string name="choose_count_settings_partial">%1$s of %2$s groups</string>
     <string name="cat_contacts">Contacts</string>
     <string name="cat_messages_calls">Messages &amp; calls</string>
     <string name="cat_apps">Apps</string>
