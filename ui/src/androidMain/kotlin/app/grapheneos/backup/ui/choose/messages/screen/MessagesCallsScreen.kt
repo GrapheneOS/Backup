@@ -1,13 +1,11 @@
 package app.grapheneos.backup.ui.choose.messages.screen
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.grapheneos.backup.ui.choose.category.component.CollectCategoryEffects
 import app.grapheneos.backup.ui.choose.messages.component.PreviewMessagesCallsUiState
-import app.grapheneos.backup.ui.choose.messages.screen.model.MessagesCallsEffect
 import app.grapheneos.backup.ui.core.DeviceTheme
 import app.grapheneos.backup.ui.core.PreviewDeviceSizes
 import app.grapheneos.backup.ui.navigation.WindowLayout
@@ -23,23 +21,12 @@ internal fun MessagesCallsScreen(
     modifier: Modifier = Modifier,
 ) {
     val uiState by screenModel.uiState.collectAsStateWithLifecycle()
-    val currentOnPhoneDisconnect by rememberUpdatedState(
-        newValue = onPhoneDisconnect,
-    )
-    val currentOnInventoryFail by rememberUpdatedState(
-        newValue = onInventoryFail,
-    )
 
-    LaunchedEffect(
-        key1 = screenModel,
-    ) {
-        screenModel.effects.collect { effect ->
-            when (effect) {
-                MessagesCallsEffect.PhoneDisconnected -> currentOnPhoneDisconnect()
-                MessagesCallsEffect.InventoryFailed -> currentOnInventoryFail()
-            }
-        }
-    }
+    CollectCategoryEffects(
+        effects = screenModel.effects,
+        onPhoneDisconnect = onPhoneDisconnect,
+        onInventoryFail = onInventoryFail,
+    )
 
     MessagesCallsContent(
         state = uiState,

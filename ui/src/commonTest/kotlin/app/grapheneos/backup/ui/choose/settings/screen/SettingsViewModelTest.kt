@@ -6,6 +6,7 @@ import app.grapheneos.backup.source.d2d.data.model.DataCategory
 import app.grapheneos.backup.source.d2d.data.model.InventoryReadException
 import app.grapheneos.backup.source.d2d.data.model.PhoneDisconnectedException
 import app.grapheneos.backup.source.d2d.data.model.SettingsGroup
+import app.grapheneos.backup.ui.choose.category.screen.model.CategoryEffect
 import app.grapheneos.backup.ui.choose.data.SelectionRepository
 import app.grapheneos.backup.ui.choose.data.SelectionRepositoryImpl
 import app.grapheneos.backup.ui.choose.data.contactsInventory
@@ -13,7 +14,6 @@ import app.grapheneos.backup.ui.choose.data.fullInventory
 import app.grapheneos.backup.ui.choose.data.inventoryUpdates
 import app.grapheneos.backup.ui.choose.data.sampleConnectionId
 import app.grapheneos.backup.ui.choose.data.settingsInventory
-import app.grapheneos.backup.ui.choose.settings.screen.model.SettingsEffect
 import app.grapheneos.backup.ui.choose.settings.screen.model.SettingsGroupUiModel
 import app.grapheneos.backup.ui.choose.settings.screen.model.SettingsUiState
 import app.grapheneos.backup.ui.testutil.runViewModelTest
@@ -168,7 +168,7 @@ internal class SettingsViewModelTest {
             inventory.close(cause = PhoneDisconnectedException())
 
             viewModel.effects.test {
-                assertEquals(expected = SettingsEffect.PhoneDisconnected, actual = awaitItem())
+                assertEquals(expected = CategoryEffect.PhoneDisconnected, actual = awaitItem())
             }
         }
     }
@@ -182,7 +182,7 @@ internal class SettingsViewModelTest {
             inventory.close(cause = InventoryReadException())
 
             viewModel.effects.test {
-                assertEquals(expected = SettingsEffect.InventoryFailed, actual = awaitItem())
+                assertEquals(expected = CategoryEffect.InventoryFailed, actual = awaitItem())
             }
         }
     }
@@ -198,7 +198,7 @@ internal class SettingsViewModelTest {
             inventory.close(cause = PhoneDisconnectedException())
 
             viewModel.effects.test {
-                assertEquals(expected = SettingsEffect.PhoneDisconnected, actual = awaitItem())
+                assertEquals(expected = CategoryEffect.PhoneDisconnected, actual = awaitItem())
             }
         }
     }
@@ -214,7 +214,7 @@ internal class SettingsViewModelTest {
             inventory.close(cause = InventoryReadException())
 
             viewModel.effects.test {
-                assertEquals(expected = SettingsEffect.InventoryFailed, actual = awaitItem())
+                assertEquals(expected = CategoryEffect.InventoryFailed, actual = awaitItem())
             }
         }
     }
