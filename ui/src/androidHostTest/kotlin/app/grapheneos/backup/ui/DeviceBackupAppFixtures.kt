@@ -21,13 +21,16 @@ import org.koin.dsl.module
 
 internal val otherPhone = SourcePhone(id = PhoneId(value = "1"), name = "Other phone")
 
-internal fun ComposeUiTest.showApp(application: KoinApplication) {
+internal fun ComposeUiTest.showApp(
+    application: KoinApplication,
+    onFinish: () -> Unit = {},
+) {
     setContent {
         KoinIsolatedContext(
             context = application,
         ) {
             DeviceBackupApp(
-                onFinish = {},
+                onFinish = onFinish,
             )
         }
     }
