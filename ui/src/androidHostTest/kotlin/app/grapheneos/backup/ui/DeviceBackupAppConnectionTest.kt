@@ -12,12 +12,14 @@ import app.grapheneos.backup.source.d2d.data.model.CategoryInventory
 import app.grapheneos.backup.source.d2d.data.model.PhoneConnectionEvent
 import app.grapheneos.backup.source.d2d.data.model.PhoneDisconnectedException
 import app.grapheneos.backup.ui.resources.Res
+import app.grapheneos.backup.ui.resources.action_close
 import app.grapheneos.backup.ui.resources.choose_title_device
 import app.grapheneos.backup.ui.resources.connect_permission_title
 import app.grapheneos.backup.ui.resources.connect_title
 import app.grapheneos.backup.ui.resources.start_opt_another_phone
 import app.grapheneos.backup.ui.resources.start_title_device
 import kotlin.test.Test
+import kotlin.test.assertFalse
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
@@ -94,6 +96,41 @@ internal class DeviceBackupAppConnectionTest {
 
             onNode(isHeading() and hasText(text = getString(Res.string.start_title_device)))
                 .assertIsDisplayed()
+        }
+
+        application.close()
+    }
+
+    @Test
+    fun deviceBackupApp_connectCloseClickedTwice_keepsAppOpen() {
+        val application = createApplication(
+            connectionAttempts = listOf(
+                flowOf(
+                    PhoneConnectionEvent.Discovery(phones = listOf(otherPhone)),
+                    PhoneConnectionEvent.PermissionResult(id = otherPhone.id, granted = false),
+                ),
+            ),
+            inventory = emptyFlow(),
+        )
+
+        runComposeUiTest {
+            var finished = false
+
+            showApp(
+                application = application,
+                onFinish = { finished = true },
+            )
+            onNodeWithText(text = getString(Res.string.start_opt_another_phone)).performClick()
+            waitForIdle()
+
+            mainClock.autoAdvance = false
+            onNodeWithText(text = getString(Res.string.action_close))
+                .performClick()
+                .performClick()
+            mainClock.autoAdvance = true
+            waitForIdle()
+
+            assertFalse(actual = finished)
         }
 
         application.close()
