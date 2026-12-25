@@ -144,6 +144,22 @@ internal class SettingsViewModelTest {
     }
 
     @Test
+    fun inventory_noGroupSupported_showsNothingSupported(): TestResult {
+        return runViewModelTest { dispatcher ->
+            val inventory = inventoryUpdates()
+            val viewModel = createSettingsViewModel(dispatcher = dispatcher, inventory = inventory)
+
+            inventory.send(listOf(CategoryInventory.Settings(groupBytes = emptyMap())))
+            runCurrent()
+
+            assertEquals(
+                expected = SettingsUiState.NothingSupported,
+                actual = viewModel.uiState.value,
+            )
+        }
+    }
+
+    @Test
     fun inventory_updatedAfterGroupOff_keepsGroupOff(): TestResult {
         return runViewModelTest { dispatcher ->
             val inventory = inventoryUpdates()

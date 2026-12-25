@@ -112,8 +112,9 @@ private fun settingsUiStateOf(
     supportedGroups: Set<SettingsGroup>?,
     selection: ItemSelection<SettingsGroup>,
 ): SettingsUiState {
-    return when (supportedGroups) {
-        null -> SettingsUiState.Counting
+    return when {
+        supportedGroups == null -> SettingsUiState.Counting
+        supportedGroups.isEmpty() -> SettingsUiState.NothingSupported
 
         else -> {
             SettingsUiState.Counted(

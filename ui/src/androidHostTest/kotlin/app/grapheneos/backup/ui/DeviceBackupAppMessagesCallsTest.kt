@@ -1,7 +1,6 @@
 package app.grapheneos.backup.ui
 
 import androidx.activity.ComponentActivity
-import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
@@ -12,7 +11,6 @@ import androidx.compose.ui.test.v2.runAndroidComposeUiTest
 import androidx.compose.ui.test.v2.runComposeUiTest
 import app.grapheneos.backup.source.d2d.data.model.CategoryInventory
 import app.grapheneos.backup.source.d2d.data.model.InventoryReadException
-import app.grapheneos.backup.source.d2d.data.model.PhoneConnectionEvent
 import app.grapheneos.backup.source.d2d.data.model.PhoneDisconnectedException
 import app.grapheneos.backup.ui.choose.data.messagesInventory
 import app.grapheneos.backup.ui.common.components.format.formatCount
@@ -25,11 +23,9 @@ import app.grapheneos.backup.ui.resources.connect_title
 import app.grapheneos.backup.ui.resources.msgs_calls
 import app.grapheneos.backup.ui.resources.msgs_whole_note
 import app.grapheneos.backup.ui.resources.p_inventory_title
-import app.grapheneos.backup.ui.resources.start_opt_another_phone
 import app.grapheneos.backup.ui.resources.start_title_device
 import kotlin.test.Test
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.receiveAsFlow
 import org.jetbrains.compose.resources.getString
@@ -47,7 +43,7 @@ internal class DeviceBackupAppMessagesCallsTest {
 
         runComposeUiTest {
             showApp(application = application)
-            openMessagesCalls()
+            openCategory(title = Res.string.cat_messages_calls)
 
             onNodeWithText(text = getString(Res.string.msgs_whole_note)).assertIsDisplayed()
         }
@@ -65,7 +61,7 @@ internal class DeviceBackupAppMessagesCallsTest {
 
         runComposeUiTest {
             showApp(application = application)
-            openMessagesCalls()
+            openCategory(title = Res.string.cat_messages_calls)
 
             inventory.close(cause = PhoneDisconnectedException())
             waitForIdle()
@@ -87,7 +83,7 @@ internal class DeviceBackupAppMessagesCallsTest {
 
         runAndroidComposeUiTest<ComponentActivity> {
             showApp(application = application)
-            openMessagesCalls()
+            openCategory(title = Res.string.cat_messages_calls)
             inventory.close(cause = PhoneDisconnectedException())
             waitForIdle()
 
@@ -113,7 +109,7 @@ internal class DeviceBackupAppMessagesCallsTest {
 
         runComposeUiTest {
             showApp(application = application)
-            openMessagesCalls()
+            openCategory(title = Res.string.cat_messages_calls)
 
             inventory.close(cause = InventoryReadException())
             waitForIdle()
@@ -134,7 +130,7 @@ internal class DeviceBackupAppMessagesCallsTest {
 
         runComposeUiTest {
             showApp(application = application)
-            openMessagesCalls()
+            openCategory(title = Res.string.cat_messages_calls)
 
             mainClock.autoAdvance = false
             onNodeWithContentDescription(label = getString(Res.string.cd_back))
@@ -164,7 +160,7 @@ internal class DeviceBackupAppMessagesCallsTest {
             )
 
             showApp(application = application)
-            openMessagesCalls()
+            openCategory(title = Res.string.cat_messages_calls)
             onNodeWithText(text = getString(Res.string.msgs_calls)).performClick()
             onNodeWithContentDescription(label = getString(Res.string.cd_back)).performClick()
             waitForIdle()
@@ -173,25 +169,5 @@ internal class DeviceBackupAppMessagesCallsTest {
         }
 
         application.close()
-    }
-
-    private suspend fun ComposeUiTest.openMessagesCalls() {
-        onNodeWithText(text = getString(Res.string.start_opt_another_phone)).performClick()
-        waitForIdle()
-        onNodeWithText(text = getString(Res.string.cat_messages_calls)).performClick()
-        waitForIdle()
-    }
-
-    private fun acceptedPhoneEvents(): Flow<PhoneConnectionEvent> {
-        return flowOf(
-            PhoneConnectionEvent.Discovery(phones = listOf(otherPhone)),
-            PhoneConnectionEvent.PermissionResult(id = otherPhone.id, granted = true),
-            PhoneConnectionEvent.PhoneAccepted(id = otherPhone.id),
-            PhoneConnectionEvent.InventoryReady(id = otherPhone.id),
-        )
-    }
-
-    private fun noPhoneEvents(): Flow<PhoneConnectionEvent> {
-        return flowOf(PhoneConnectionEvent.Discovery(phones = emptyList()))
     }
 }

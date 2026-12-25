@@ -16,11 +16,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import app.grapheneos.backup.ui.common.icons.InfoIcon
+import app.grapheneos.backup.ui.common.icons.ShieldIcon
 import app.grapheneos.backup.ui.common.icons.TouchAppIcon
 import app.grapheneos.backup.ui.core.BackupPreviewTheme
 import app.grapheneos.backup.ui.resources.Res
 import app.grapheneos.backup.ui.resources.connect_confirm_note
 import app.grapheneos.backup.ui.resources.msgs_whole_note
+import app.grapheneos.backup.ui.resources.settings_security_body
+import app.grapheneos.backup.ui.resources.settings_security_title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -48,16 +51,28 @@ internal fun PlainNote(
     icon: ImageVector,
     text: StringResource,
     modifier: Modifier = Modifier,
+    title: StringResource? = null,
 ) {
     NoteSurface(
         icon = icon,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = modifier,
     ) {
-        Text(
-            text = stringResource(text),
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        Column(
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            if (title != null) {
+                Text(
+                    text = stringResource(title),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
+
+            Text(
+                text = stringResource(text),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
     }
 }
 
@@ -107,6 +122,11 @@ private fun NotePreview() {
             PlainNote(
                 icon = InfoIcon,
                 text = Res.string.msgs_whole_note,
+            )
+            PlainNote(
+                icon = ShieldIcon,
+                text = Res.string.settings_security_body,
+                title = Res.string.settings_security_title,
             )
         }
     }

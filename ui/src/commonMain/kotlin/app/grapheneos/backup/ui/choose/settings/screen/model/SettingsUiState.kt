@@ -9,6 +9,9 @@ internal sealed interface SettingsUiState {
     data object Counting : SettingsUiState
 
     @Immutable
+    data object NothingSupported : SettingsUiState
+
+    @Immutable
     data class Counted(
         val groups: ImmutableList<SettingsGroupUiModel>,
     ) : SettingsUiState
