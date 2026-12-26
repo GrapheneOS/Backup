@@ -6,19 +6,22 @@ import android.os.storage.StorageManager
 import androidx.lifecycle.viewModelScope
 import app.grapheneos.backup.ui.choose.data.FreeSpaceSource
 import app.grapheneos.backup.ui.choose.data.SelectionRepository
+import app.grapheneos.backup.ui.choose.data.sampleConnectionId
+import app.grapheneos.backup.ui.choose.messages.screen.MessagesCallsViewModel
 import app.grapheneos.backup.ui.choose.screen.ChooseViewModel
 import app.grapheneos.backup.ui.connect.screen.ConnectViewModel
 import app.grapheneos.backup.ui.testutil.runViewModelTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
-import kotlin.test.assertNotSame
+import kotlin.test.assertSame
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.runner.RunWith
+import org.koin.core.parameter.parametersOf
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
@@ -91,7 +94,9 @@ internal class DeviceUiModuleTest {
                 )
             }
 
-            val viewModel = application.koin.getOrNull<ChooseViewModel>()
+            val viewModel = application.koin.getOrNull<ChooseViewModel>(
+                parameters = { parametersOf(sampleConnectionId) },
+            )
             viewModel?.viewModelScope?.cancel()
             application.close()
 
@@ -100,7 +105,32 @@ internal class DeviceUiModuleTest {
     }
 
     @Test
-    fun deviceUiModule_selectionRepository_resolvesNewInstanceEachTime() {
+    fun deviceUiModule_addedToUiModule_resolvesMessagesCallsViewModel() {
+        runViewModelTest { dispatcher ->
+            val application = koinApplication {
+                modules(
+                    modules = listOf(
+                        uiModule,
+                        deviceUiModule,
+                        module {
+                            single<CoroutineDispatcher>(qualifier = IoDispatcher) { dispatcher }
+                        },
+                    ),
+                )
+            }
+
+            val viewModel = application.koin.getOrNull<MessagesCallsViewModel>(
+                parameters = { parametersOf(sampleConnectionId) },
+            )
+            viewModel?.viewModelScope?.cancel()
+            application.close()
+
+            assertNotNull(actual = viewModel)
+        }
+    }
+
+    @Test
+    fun deviceUiModule_selectionRepository_resolvesOneInstance() {
         val application = koinApplication {
             modules(modules = listOf(deviceUiModule))
         }
@@ -109,7 +139,7 @@ internal class DeviceUiModuleTest {
         val second = application.koin.get<SelectionRepository>()
         application.close()
 
-        assertNotSame(illegal = first, actual = second)
+        assertSame(expected = first, actual = second)
     }
 
     private fun readFreeSpace(): List<Long> {
