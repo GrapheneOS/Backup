@@ -1,14 +1,11 @@
 package app.grapheneos.backup.ui.start.screen
 
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import app.grapheneos.backup.ui.core.DeviceTheme
 import app.grapheneos.backup.ui.navigation.shortExpandedLayout
@@ -19,6 +16,7 @@ import app.grapheneos.backup.ui.resources.start_opt_another_phone_sub
 import app.grapheneos.backup.ui.resources.start_opt_computer
 import app.grapheneos.backup.ui.resources.start_opt_computer_sub
 import app.grapheneos.backup.ui.resources.start_title_device
+import app.grapheneos.backup.ui.testutil.textLines
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -189,9 +187,10 @@ private suspend fun ComposeUiTest.assertWholeWords() {
     for (resource in wholeWordTexts) {
         val label = getString(resource)
 
+        // A word split across lines comes back with a space inside it.
         assertEquals(
             expected = label,
-            actual = wrappedText(label = label),
+            actual = textLines(text = label).joinToString(separator = " "),
         )
     }
 }
@@ -215,21 +214,4 @@ private fun ComposeUiTest.showShortStartScreen() {
             )
         }
     }
-}
-
-// A word split across lines comes back with a space inside it.
-private fun ComposeUiTest.wrappedText(label: String): String {
-    val results = mutableListOf<TextLayoutResult>()
-
-    onNodeWithText(text = label, useUnmergedTree = true)
-        .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { read -> read(results) }
-
-    val result = results.single()
-
-    return List(result.lineCount) { line ->
-        label.substring(
-            startIndex = result.getLineStart(line),
-            endIndex = result.getLineEnd(line),
-        ).trim()
-    }.joinToString(separator = " ")
 }

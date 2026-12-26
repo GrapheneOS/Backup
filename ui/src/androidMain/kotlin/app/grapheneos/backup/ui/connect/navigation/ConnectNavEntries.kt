@@ -16,7 +16,9 @@ internal fun EntryProviderScope<NavKey>.connectEntries() {
         ConnectScreen(
             screenModel = koinViewModel<ConnectViewModel>(),
             layout = currentWindowLayout(),
-            onCloseClick = navigator::back,
+            onCloseClick = {
+                navigator.close(from = key)
+            },
             onInventoryReady = {
                 navigator.replaceTop(
                     from = key,

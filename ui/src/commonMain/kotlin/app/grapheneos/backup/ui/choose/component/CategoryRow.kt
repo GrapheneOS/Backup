@@ -1,21 +1,13 @@
 package app.grapheneos.backup.ui.choose.component
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
@@ -34,6 +26,9 @@ import androidx.compose.ui.unit.dp
 import app.grapheneos.backup.source.d2d.data.model.DataCategory
 import app.grapheneos.backup.ui.choose.screen.model.CategorySummary
 import app.grapheneos.backup.ui.choose.screen.model.CategoryUiModel
+import app.grapheneos.backup.ui.choose.screen.model.MessagesCallsIncluded
+import app.grapheneos.backup.ui.common.components.CategoryIcon
+import app.grapheneos.backup.ui.common.components.CheckSwitch
 import app.grapheneos.backup.ui.common.components.format.byteSizeOf
 import app.grapheneos.backup.ui.common.components.format.byteSizeText
 import app.grapheneos.backup.ui.common.components.format.englishPluralOf
@@ -41,7 +36,6 @@ import app.grapheneos.backup.ui.common.components.format.formatCount
 import app.grapheneos.backup.ui.common.components.segmentedListItemColors
 import app.grapheneos.backup.ui.common.components.segmentedListItemShapes
 import app.grapheneos.backup.ui.common.icons.AppsIcon
-import app.grapheneos.backup.ui.common.icons.CheckIcon
 import app.grapheneos.backup.ui.common.icons.ContactsIcon
 import app.grapheneos.backup.ui.common.icons.FolderIcon
 import app.grapheneos.backup.ui.common.icons.PhotoLibraryIcon
@@ -61,21 +55,22 @@ import app.grapheneos.backup.ui.resources.cd_state_off
 import app.grapheneos.backup.ui.resources.cd_state_on
 import app.grapheneos.backup.ui.resources.choose_account_separator
 import app.grapheneos.backup.ui.resources.choose_count_apps
+import app.grapheneos.backup.ui.resources.choose_count_calls_one
+import app.grapheneos.backup.ui.resources.choose_count_calls_other
 import app.grapheneos.backup.ui.resources.choose_count_contacts
 import app.grapheneos.backup.ui.resources.choose_count_messages_one
 import app.grapheneos.backup.ui.resources.choose_count_messages_other
 import app.grapheneos.backup.ui.resources.choose_count_photos
 import app.grapheneos.backup.ui.resources.choose_count_settings_one
 import app.grapheneos.backup.ui.resources.choose_count_settings_other
+import app.grapheneos.backup.ui.resources.choose_count_settings_partial
+import app.grapheneos.backup.ui.resources.choose_count_sms
 import app.grapheneos.backup.ui.resources.choose_counting
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 internal const val SWITCH_DIVIDER_TAG = "switchDivider"
-
-private val CategoryIconContainerSize = 40.dp
-private val CategoryIconSize = 24.dp
 
 private val SwitchDividerHeight = 32.dp
 
@@ -100,7 +95,7 @@ internal fun CategoryRow(
     val state = stringResource(stateResource)
     val toggleLabel = stringResource(toggleResource)
 
-    // The keyboard focus ring of the design will be implemented with the category screens.
+    // The keyboard focus ring of the design will be implemented with the list-detail layout.
     SegmentedListItem(
         onClick = onClick,
         shapes = shapes,
@@ -145,41 +140,6 @@ internal fun CategoryRow(
     }
 }
 
-@Composable
-private fun CategoryIcon(
-    icon: ImageVector,
-    checked: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val colors = MaterialTheme.colorScheme
-    val containerColor = when {
-        checked -> colors.primaryContainer
-        else -> colors.surfaceContainerHighest
-    }
-    val contentColor = when {
-        checked -> colors.onPrimaryContainer
-        else -> colors.onSurfaceVariant
-    }
-
-    Box(
-        modifier = modifier
-            .size(CategoryIconContainerSize)
-            .background(
-                color = containerColor,
-                shape = CircleShape,
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier
-                .size(CategoryIconSize),
-            tint = contentColor,
-        )
-    }
-}
-
 /** Leaves its semantics to the row, which offers the switch as an action. */
 @Composable
 private fun CategorySwitch(
@@ -188,14 +148,6 @@ private fun CategorySwitch(
     modifier: Modifier = Modifier,
 ) {
     val largeFont = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
-    val checkThumb = @Composable {
-        Icon(
-            imageVector = CheckIcon,
-            contentDescription = null,
-            modifier = Modifier
-                .size(SwitchDefaults.IconSize),
-        )
-    }
 
     Row(
         modifier = modifier,
@@ -210,12 +162,11 @@ private fun CategorySwitch(
             )
         }
 
-        Switch(
+        CheckSwitch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             modifier = Modifier
                 .clearAndSetSemantics {},
-            thumbContent = checkThumb.takeIf { checked },
         )
     }
 }
@@ -234,16 +185,9 @@ private fun countLine(
         }
 
         is CategorySummary.MessagesCalls -> {
-            val sms = formatCount(count = summary.smsCount)
-            val calls = formatCount(count = summary.callCount)
-
-            val line = englishPluralOf(
-                count = summary.callCount,
-                one = Res.string.choose_count_messages_one,
-                other = Res.string.choose_count_messages_other,
+            messagesCountLine(
+                summary = summary,
             )
-
-            stringResource(line, sms, calls)
         }
 
         is CategorySummary.Apps -> {
@@ -269,15 +213,9 @@ private fun countLine(
         }
 
         is CategorySummary.Settings -> {
-            val groups = formatCount(count = summary.groupCount)
-
-            val line = englishPluralOf(
-                count = summary.groupCount,
-                one = Res.string.choose_count_settings_one,
-                other = Res.string.choose_count_settings_other,
+            settingsCountLine(
+                summary = summary,
             )
-
-            stringResource(line, groups)
         }
     }
 }
@@ -296,6 +234,63 @@ private fun contactsCountLine(
             val accounts = summary.accounts.joinToString(separator = separator)
 
             stringResource(Res.string.choose_count_contacts, count, accounts)
+        }
+    }
+}
+
+@Composable
+private fun messagesCountLine(
+    summary: CategorySummary.MessagesCalls,
+): String {
+    val sms = formatCount(count = summary.smsCount)
+    val calls = formatCount(count = summary.callCount)
+
+    return when (summary.included) {
+        MessagesCallsIncluded.SMS_AND_CALLS -> {
+            val line = englishPluralOf(
+                count = summary.callCount,
+                one = Res.string.choose_count_messages_one,
+                other = Res.string.choose_count_messages_other,
+            )
+
+            stringResource(line, sms, calls)
+        }
+
+        MessagesCallsIncluded.SMS -> stringResource(Res.string.choose_count_sms, sms)
+
+        MessagesCallsIncluded.CALLS -> {
+            val line = englishPluralOf(
+                count = summary.callCount,
+                one = Res.string.choose_count_calls_one,
+                other = Res.string.choose_count_calls_other,
+            )
+
+            stringResource(line, calls)
+        }
+    }
+}
+
+@Composable
+private fun settingsCountLine(
+    summary: CategorySummary.Settings,
+): String {
+    val groups = formatCount(count = summary.groupCount)
+
+    return when (summary.selectedGroupCount) {
+        summary.groupCount -> {
+            val line = englishPluralOf(
+                count = summary.groupCount,
+                one = Res.string.choose_count_settings_one,
+                other = Res.string.choose_count_settings_other,
+            )
+
+            stringResource(line, groups)
+        }
+
+        else -> {
+            val selectedGroups = formatCount(count = summary.selectedGroupCount)
+
+            stringResource(Res.string.choose_count_settings_partial, selectedGroups, groups)
         }
     }
 }
@@ -352,6 +347,7 @@ private fun CategoryRowPreview() {
                     summary = CategorySummary.MessagesCalls(
                         smsCount = 4_812,
                         callCount = 1_240,
+                        included = MessagesCallsIncluded.SMS_AND_CALLS,
                         sizeBytes = 120_000_000,
                     ),
                 ),

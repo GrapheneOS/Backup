@@ -18,6 +18,7 @@ internal sealed interface CategorySummary {
     data class MessagesCalls(
         val smsCount: Int,
         val callCount: Int,
+        val included: MessagesCallsIncluded,
         override val sizeBytes: Long,
     ) : CategorySummary
 
@@ -42,6 +43,7 @@ internal sealed interface CategorySummary {
     @Immutable
     data class Settings(
         val groupCount: Int,
+        val selectedGroupCount: Int,
         override val sizeBytes: Long,
     ) : CategorySummary
 }

@@ -7,6 +7,7 @@
     <string name="action_try_again">Try again</string>
     <string name="action_turn_on">Turn on</string>
     <string name="action_turn_off">Turn off</string>
+    <string name="cd_back">Back</string>
     <string name="label_this_device">This device</string>
     <string name="label_other_phone">Other phone</string>
     <string name="label_size_bytes">%1$s B</string>
@@ -63,10 +64,15 @@
     <string name="choose_account_separator">,\u0020</string>
     <string name="choose_count_messages_one">%1$s SMS · %2$s call</string>
     <string name="choose_count_messages_other">%1$s SMS · %2$s calls</string>
+    <string name="choose_count_sms">%1$s SMS</string>
+    <string name="choose_count_calls_one">%1$s call</string>
+    <string name="choose_count_calls_other">%1$s calls</string>
     <string name="choose_count_apps">%1$s · %2$s with data</string>
     <string name="choose_count_photos">%1$s · %2$s</string>
     <string name="choose_count_settings_one">Supported: %1$s group</string>
     <string name="choose_count_settings_other">Supported: %1$s groups</string>
+    <!-- With only one supported group the choice is never partial, so this needs no singular. -->
+    <string name="choose_count_settings_partial">%1$s of %2$s groups</string>
     <string name="cat_contacts">Contacts</string>
     <string name="cat_messages_calls">Messages &amp; calls</string>
     <string name="cat_apps">Apps</string>
@@ -76,6 +82,15 @@
     <string name="storage_selected">%1$s selected</string>
     <string name="storage_nothing">Nothing selected</string>
     <string name="storage_free_device">%1$s free on this device</string>
+
+    <!-- Messages & calls -->
+    <string name="msgs_sms">SMS &amp; MMS</string>
+    <string name="msgs_sms_count_one">%1$s message</string>
+    <string name="msgs_sms_count_other">%1$s messages</string>
+    <string name="msgs_attachments">Include attachments</string>
+    <string name="msgs_attachments_meta">%1$s · photos and videos from MMS</string>
+    <string name="msgs_calls">Call history</string>
+    <string name="msgs_whole_note">You can’t pick individual chats, numbers or calls.</string>
 
     <!-- Problems: device -->
     <string name="p_access_title">No access to the other phone</string>
