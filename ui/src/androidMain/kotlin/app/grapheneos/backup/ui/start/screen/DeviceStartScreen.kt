@@ -102,7 +102,7 @@ private fun CompactStart(
             .verticalScroll(rememberScrollState())
             .padding(
                 start = 24.dp,
-                top = 80.dp,
+                top = 52.dp,
                 end = 24.dp,
                 bottom = 28.dp,
             ),

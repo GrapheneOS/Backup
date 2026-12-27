@@ -48,7 +48,7 @@ internal fun chooseArrangementOf(
                 false -> {
                     wideArrangement(
                         typography = typography,
-                        textTop = 72.dp,
+                        textTop = 28.dp,
                         footerBottom = 28.dp,
                     )
                 }
@@ -79,7 +79,7 @@ private fun compactArrangement(typography: Typography): ChooseArrangement {
     return ChooseArrangement(
         headingBesideList = false,
         titleStyle = typography.headlineLargeEmphasized,
-        textPadding = PaddingValues(top = 72.dp, bottom = 16.dp),
+        textPadding = PaddingValues(top = 28.dp, bottom = 16.dp),
         footerPadding = PaddingValues(top = 12.dp, bottom = 28.dp),
         fullWidthAction = true,
         actionHeight = ButtonDefaults.MediumContainerHeight,

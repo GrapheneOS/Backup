@@ -32,7 +32,7 @@ import app.grapheneos.backup.ui.resources.connect_step_cable_device
 import app.grapheneos.backup.ui.resources.connect_title
 import org.jetbrains.compose.resources.stringResource
 
-private val PreviewPadding = PaddingValues(top = 72.dp, bottom = 16.dp)
+private val PreviewPadding = PaddingValues(top = 28.dp, bottom = 16.dp)
 
 private val PreviewPictureMinHeight = 208.dp
 
