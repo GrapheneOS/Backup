@@ -12,8 +12,10 @@ public interface PhoneConnectionSource {
     public fun observeEvents(): Flow<PhoneConnectionEvent>
 
     /**
-     * The system asks the user; the answer arrives as [PhoneConnectionEvent.PermissionResult] unless
-     * the phone leaves the cable first.
+     * The system asks the user; the answer arrives as [PhoneConnectionEvent.PermissionResult] at the
+     * newest collector of [observeEvents]. No answer comes when the phone leaves the cable or another
+     * request follows first, or when the system drops its prompt, as it can when the user goes to
+     * another app instead of answering.
      */
     public fun requestPermission(phoneId: PhoneId)
 }

@@ -10,6 +10,8 @@ kotlin {
 
         getByName("androidHostTest").dependencies {
             implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.mockk)
+            implementation(libs.robolectric)
             implementation(libs.turbine)
         }
     }

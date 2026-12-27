@@ -39,7 +39,10 @@ kotlin {
             jvmTarget = JvmTarget.JVM_11
         }
 
-        withHostTest {}
+        withHostTest {
+            // Robolectric reads the SDK version to emulate from the merged manifest.
+            isIncludeAndroidResources = true
+        }
 
         // Android lint: the Android compilation and its host tests.
         lint {

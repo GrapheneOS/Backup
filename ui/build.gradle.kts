@@ -1,5 +1,3 @@
-import com.android.build.api.dsl.KotlinMultiplatformAndroidHostTestCompilation
-
 plugins {
     id("backup.multiplatform-library")
     id("org.jetbrains.compose")
@@ -18,9 +16,6 @@ kotlin {
     android {
         androidResources {
             enable = true
-        }
-        compilations.withType<KotlinMultiplatformAndroidHostTestCompilation>().configureEach {
-            isIncludeAndroidResources = true
         }
     }
 

@@ -42,6 +42,7 @@ import app.grapheneos.backup.ui.resources.Res
 import app.grapheneos.backup.ui.resources.connect_again_body_device
 import app.grapheneos.backup.ui.resources.connect_choose_body_one
 import app.grapheneos.backup.ui.resources.connect_choose_body_other
+import app.grapheneos.backup.ui.resources.connect_choose_unnamed
 import app.grapheneos.backup.ui.resources.connect_confirm_note
 import app.grapheneos.backup.ui.resources.connect_confirm_status
 import app.grapheneos.backup.ui.resources.connect_notfound_cable
@@ -336,7 +337,7 @@ private fun PhoneOption(
         colors = segmentedListItemColors(),
     ) {
         Text(
-            text = phone.name,
+            text = phone.name ?: stringResource(Res.string.connect_choose_unnamed),
         )
     }
 }

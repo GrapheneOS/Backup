@@ -46,6 +46,8 @@ internal class DeviceUiModuleTest {
                         uiModule,
                         deviceUiModule,
                         module {
+                            single<Context> { RuntimeEnvironment.getApplication() }
+
                             single<CoroutineDispatcher>(qualifier = IoDispatcher) { dispatcher }
                         },
                     ),

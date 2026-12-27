@@ -99,7 +99,7 @@ internal class ConnectScreenTest {
 
             setConnectScreen(screenModel = screenModel)
 
-            onNodeWithText(firstPhone.name).assertIsSelected()
+            onNodeWithText(firstPhone.name!!).assertIsSelected()
         }
     }
 
@@ -110,7 +110,7 @@ internal class ConnectScreenTest {
 
             setConnectScreen(screenModel = screenModel)
 
-            onNodeWithText(secondPhone.name).assertIsNotSelected()
+            onNodeWithText(secondPhone.name!!).assertIsNotSelected()
         }
     }
 
@@ -121,7 +121,7 @@ internal class ConnectScreenTest {
 
             setConnectScreen(screenModel = screenModel)
 
-            onNodeWithText(firstPhone.name).assert(
+            onNodeWithText(firstPhone.name!!).assert(
                 matcher = SemanticsMatcher.expectValue(
                     key = SemanticsProperties.Role,
                     expectedValue = Role.RadioButton,
@@ -137,7 +137,7 @@ internal class ConnectScreenTest {
 
             setConnectScreen(screenModel = screenModel)
 
-            onNodeWithText(secondPhone.name).performClick()
+            onNodeWithText(secondPhone.name!!).performClick()
 
             runOnIdle {
                 verify(exactly = 1) { screenModel.onPhoneClick(phone = secondPhone) }
