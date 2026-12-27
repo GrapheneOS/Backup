@@ -43,6 +43,7 @@
     <string name="connect_action_search_again">Search again</string>
     <string name="connect_permission_title">Allow access to the phone</string>
     <string name="connect_permission_body">Android asks whether this app may use the connected phone.</string>
+    <string name="connect_action_allow">Allow access</string>
     <string name="connect_confirm_title">Confirm on the other phone</string>
     <string name="connect_confirm_note">On the other phone, tap Copy</string>
     <string name="connect_confirm_status">Waiting for the other phone…</string>
