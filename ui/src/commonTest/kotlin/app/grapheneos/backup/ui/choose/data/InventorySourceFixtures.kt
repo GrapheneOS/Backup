@@ -61,6 +61,10 @@ internal val photosInventory = CategoryInventory.Photos(
     ),
 )
 
+internal val onlyCameraInventory = CategoryInventory.Photos(
+    folders = photosInventory.folders.filter { folder -> folder.path == cameraPath },
+)
+
 internal val filesInventory = CategoryInventory.Files(
     folders = listOf(
         Folder(

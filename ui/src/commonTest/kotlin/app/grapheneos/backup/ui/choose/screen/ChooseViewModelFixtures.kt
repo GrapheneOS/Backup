@@ -18,6 +18,7 @@ import app.grapheneos.backup.ui.choose.screen.model.MessagesCallsIncluded
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.sequentiallyReturns
 import dev.mokkery.every
+import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.spy
 import kotlin.test.assertIs
@@ -67,6 +68,7 @@ internal fun selectionRepositoryOf(selection: ReceiveChannel<DataSelection>): Se
     return mock<SelectionRepository> {
         every { observeSelection(connectionId = sampleConnectionId) } returns
             selection.receiveAsFlow()
+        every { dropMissingItems(connectionId = any(), counted = any()) } returns Unit
     }
 }
 

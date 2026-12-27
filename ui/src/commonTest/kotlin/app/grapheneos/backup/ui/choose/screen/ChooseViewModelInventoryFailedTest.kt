@@ -5,15 +5,21 @@ import app.grapheneos.backup.source.d2d.data.model.DataCategory
 import app.grapheneos.backup.source.d2d.data.model.InventoryReadException
 import app.grapheneos.backup.source.d2d.data.model.PhoneDisconnectedException
 import app.grapheneos.backup.ui.choose.data.FULL_INVENTORY_BYTES
+import app.grapheneos.backup.ui.choose.data.SelectionRepository
+import app.grapheneos.backup.ui.choose.data.SelectionRepositoryImpl
 import app.grapheneos.backup.ui.choose.data.contactsInventory
+import app.grapheneos.backup.ui.choose.data.filesInventory
 import app.grapheneos.backup.ui.choose.data.freeSpaceReadings
 import app.grapheneos.backup.ui.choose.data.fullInventory
 import app.grapheneos.backup.ui.choose.data.inventoryUpdates
+import app.grapheneos.backup.ui.choose.data.onlyCameraInventory
 import app.grapheneos.backup.ui.choose.data.photosInventory
+import app.grapheneos.backup.ui.choose.data.selectOnlyScreenshots
 import app.grapheneos.backup.ui.choose.screen.model.ChooseEffect
 import app.grapheneos.backup.ui.choose.screen.model.ChooseUiState
 import app.grapheneos.backup.ui.choose.screen.model.StorageSelection
 import app.grapheneos.backup.ui.testutil.runViewModelTest
+import dev.mokkery.spy
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -111,6 +117,35 @@ internal class ChooseViewModelInventoryFailedTest {
                 ),
                 actual = viewModel.choosing().storage.selection,
             )
+        }
+    }
+
+    @Test
+    fun tryAgainClick_onlySelectedFolderGone_switchesPhotosOff(): TestResult {
+        return runViewModelTest { dispatcher ->
+            val inventory = inventoryUpdates()
+            val inventoryAfterRetry = inventoryUpdates()
+            val selectionRepository = spy<SelectionRepository>(SelectionRepositoryImpl())
+            selectionRepository.selectOnlyScreenshots()
+            val viewModel = createChooseViewModel(
+                dispatcher = dispatcher,
+                inventory = inventory,
+                inventoryAfterRetry = inventoryAfterRetry,
+                selectionRepository = selectionRepository,
+            )
+
+            inventory.close(cause = InventoryReadException())
+            runCurrent()
+            viewModel.onTryAgainClick()
+            inventoryAfterRetry.send(
+                listOf(contactsInventory, onlyCameraInventory, filesInventory),
+            )
+            runCurrent()
+
+            val photos = viewModel.choosing().categories.first { row ->
+                row.category == DataCategory.PHOTOS
+            }
+            assertFalse(actual = photos.checked)
         }
     }
 

@@ -1,5 +1,6 @@
 package app.grapheneos.backup.ui.choose.data
 
+import app.grapheneos.backup.source.d2d.data.model.CategoryInventory
 import app.grapheneos.backup.source.d2d.data.model.DataCategory
 import app.grapheneos.backup.source.d2d.data.model.FolderPath
 import app.grapheneos.backup.source.d2d.data.model.SettingsGroup
@@ -15,6 +16,7 @@ import app.grapheneos.backup.ui.choose.data.model.withItems
 import app.grapheneos.backup.ui.choose.data.model.withPart
 import app.grapheneos.backup.ui.choose.data.model.withSelectionResetIfEmpty
 import app.grapheneos.backup.ui.choose.data.model.withSettings
+import app.grapheneos.backup.ui.choose.data.model.withoutMissingItems
 import app.grapheneos.backup.ui.navigation.ConnectionId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,6 +55,13 @@ internal interface SelectionRepository {
         checked: Boolean,
         allPaths: Set<FolderPath?>,
     )
+
+    // Drops the selected folders and settings groups that the other phone no longer has, as when it
+    // is read again after a failure. A category that loses everything the user selected in it is
+    // switched off: selecting everything instead would copy what the user had turned off. A category
+    // with ItemSelection.Everything stays as it is, even if the other phone has nothing in it. So
+    // does a category that isn't in counted, because it is still being counted.
+    fun dropMissingItems(connectionId: ConnectionId, counted: List<CategoryInventory>)
 
     fun clearSelection(connectionId: ConnectionId)
 }
@@ -131,6 +140,14 @@ internal class SelectionRepositoryImpl : SelectionRepository {
                     allItems = allPaths,
                 ),
             )
+        }
+    }
+
+    override fun dropMissingItems(connectionId: ConnectionId, counted: List<CategoryInventory>) {
+        updateSelection(connectionId = connectionId) { current ->
+            counted.fold(initial = current) { selection, inventory ->
+                selection.withoutMissingItems(inventory = inventory)
+            }
         }
     }
 

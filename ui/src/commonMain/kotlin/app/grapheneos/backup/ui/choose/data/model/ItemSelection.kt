@@ -50,3 +50,10 @@ internal fun <T> ItemSelection<T>.withItems(
         else -> ItemSelection.Only(items = changed)
     }
 }
+
+internal fun <T> ItemSelection<T>.withoutMissing(availableItems: Set<T>): ItemSelection<T> {
+    return when (this) {
+        ItemSelection.Everything -> this
+        is ItemSelection.Only -> ItemSelection.Only(items = items.intersect(availableItems))
+    }
+}

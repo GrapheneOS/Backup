@@ -4,6 +4,7 @@ import app.grapheneos.backup.source.d2d.data.model.DataCategory
 import app.grapheneos.backup.source.d2d.data.model.FolderPath
 import app.grapheneos.backup.source.d2d.data.model.SettingsGroup
 import app.grapheneos.backup.ui.choose.data.model.DataSelection
+import app.grapheneos.backup.ui.choose.data.model.FolderCategory
 import app.grapheneos.backup.ui.choose.data.model.ItemSelection
 import app.grapheneos.backup.ui.choose.data.model.MessagesPart
 import app.grapheneos.backup.ui.navigation.ConnectionId
@@ -30,6 +31,16 @@ internal fun SelectionRepository.setPhotosChecked(checked: Boolean) {
         connectionId = sampleConnectionId,
         category = DataCategory.PHOTOS,
         checked = checked,
+    )
+}
+
+internal fun SelectionRepository.selectOnlyScreenshots() {
+    setFoldersChecked(
+        connectionId = sampleConnectionId,
+        category = FolderCategory.PHOTOS,
+        paths = setOf(cameraPath),
+        checked = false,
+        allPaths = setOf(cameraPath, screenshotsPath),
     )
 }
 
