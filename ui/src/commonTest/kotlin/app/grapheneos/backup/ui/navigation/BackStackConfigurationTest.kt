@@ -1,6 +1,8 @@
 package app.grapheneos.backup.ui.navigation
 
 import androidx.navigation3.runtime.NavKey
+import app.grapheneos.backup.ui.choose.data.model.FolderCategory
+import app.grapheneos.backup.ui.choose.folders.navigation.FoldersNavKey
 import app.grapheneos.backup.ui.choose.messages.navigation.MessagesCallsNavKey
 import app.grapheneos.backup.ui.choose.navigation.ChooseDataNavKey
 import app.grapheneos.backup.ui.choose.settings.navigation.SettingsNavKey
@@ -124,6 +126,39 @@ internal class BackStackConfigurationTest {
     @Test
     fun backStackConfiguration_messagesCallsSerialName_hasSerializerToRestore() {
         val serialName = serializer<MessagesCallsNavKey>().descriptor.serialName
+
+        val deserializer = backStackConfiguration.serializersModule.getPolymorphic(
+            baseClass = NavKey::class,
+            serializedClassName = serialName,
+        )
+
+        assertEquals(
+            expected = serialName,
+            actual = deserializer?.descriptor?.serialName,
+        )
+    }
+
+    @Test
+    fun backStackConfiguration_foldersKey_hasSerializerToSave() {
+        val serialName = serializer<FoldersNavKey>().descriptor.serialName
+
+        val serializer = backStackConfiguration.serializersModule.getPolymorphic(
+            baseClass = NavKey::class,
+            value = FoldersNavKey(
+                connectionId = ConnectionId(value = "1"),
+                category = FolderCategory.PHOTOS,
+            ),
+        )
+
+        assertEquals(
+            expected = serialName,
+            actual = serializer?.descriptor?.serialName,
+        )
+    }
+
+    @Test
+    fun backStackConfiguration_foldersSerialName_hasSerializerToRestore() {
+        val serialName = serializer<FoldersNavKey>().descriptor.serialName
 
         val deserializer = backStackConfiguration.serializersModule.getPolymorphic(
             baseClass = NavKey::class,

@@ -2,6 +2,7 @@ package app.grapheneos.backup.ui.navigation
 
 import androidx.navigation3.runtime.NavKey
 import androidx.savedstate.serialization.SavedStateConfiguration
+import app.grapheneos.backup.ui.choose.folders.navigation.FoldersNavKey
 import app.grapheneos.backup.ui.choose.messages.navigation.MessagesCallsNavKey
 import app.grapheneos.backup.ui.choose.navigation.ChooseDataNavKey
 import app.grapheneos.backup.ui.choose.settings.navigation.SettingsNavKey
@@ -25,6 +26,8 @@ internal val backStackConfiguration: SavedStateConfiguration = SavedStateConfigu
             subclass(ChooseDataNavKey::class)
 
             subclass(MessagesCallsNavKey::class)
+
+            subclass(FoldersNavKey::class)
 
             subclass(SettingsNavKey::class)
         }

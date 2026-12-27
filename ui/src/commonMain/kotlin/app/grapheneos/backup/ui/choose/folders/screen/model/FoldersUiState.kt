@@ -20,6 +20,11 @@ internal sealed interface FoldersUiState {
                 return folders.count(FolderUiModel::checked)
             }
 
+        val totalBytes: Long
+            get() {
+                return folders.sumOf(FolderUiModel::sizeBytes)
+            }
+
         val selectedBytes: Long
             get() {
                 return folders.filter(FolderUiModel::checked).sumOf(FolderUiModel::sizeBytes)

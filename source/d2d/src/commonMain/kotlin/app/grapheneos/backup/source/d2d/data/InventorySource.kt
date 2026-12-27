@@ -11,7 +11,8 @@ public interface InventorySource {
      * Lists every category counted so far; a missing one is still being counted.
      *
      * Two folders with the same path, such as "DCIM/Camera" in the phone's storage and on its SD
-     * card, are listed as one folder with their counts and sizes added up.
+     * card, are listed as one folder with their counts and sizes added up. The files outside any
+     * folder are added up the same way.
      *
      * The flow stays open after every category is counted. Collectors that overlap share one
      * reading of the other phone: one that starts while another is collecting, even after every

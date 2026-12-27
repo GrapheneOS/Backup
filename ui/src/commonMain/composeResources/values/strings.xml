@@ -96,6 +96,7 @@
     <string name="msgs_whole_note">You can’t pick individual chats, numbers or calls.</string>
 
     <!-- Photos & videos, Files & documents -->
+    <string name="detail_selected_folders_one">%1$s of %2$s folder · %3$s</string>
     <string name="detail_selected_folders_other">%1$s of %2$s folders · %3$s</string>
     <string name="select_all">Select all %1$s</string>
     <string name="media_folder_meta_one">%1$s item · %2$s</string>
@@ -105,6 +106,8 @@
     <string name="photos_root_row">Not in a folder</string>
     <string name="files_root_row">Files not in a folder</string>
     <string name="folders_note">You can’t pick individual files. Folder names stay the same.</string>
+    <string name="photos_nothing_found">The other phone has no photos or videos.</string>
+    <string name="files_nothing_found">The other phone has no files or documents.</string>
 
     <!-- Settings -->
     <string name="settings_appearance">Appearance</string>
