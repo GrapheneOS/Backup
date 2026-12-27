@@ -17,17 +17,12 @@ import app.grapheneos.backup.ui.common.components.ProblemIcon
 import app.grapheneos.backup.ui.common.components.ProblemIconSize
 import app.grapheneos.backup.ui.common.icons.SmartphoneIcon
 import app.grapheneos.backup.ui.core.BackupPreviewTheme
+import app.grapheneos.backup.ui.core.PreviewPhoneLayout
 import app.grapheneos.backup.ui.navigation.WindowLayout
-import app.grapheneos.backup.ui.navigation.WindowWidthClass
 import app.grapheneos.backup.ui.resources.Res
 import app.grapheneos.backup.ui.resources.p_inventory_body
 import app.grapheneos.backup.ui.resources.p_inventory_title
 import org.jetbrains.compose.resources.stringResource
-
-private val PreviewLayout = WindowLayout(
-    widthClass = WindowWidthClass.Compact,
-    short = false,
-)
 
 @Composable
 internal fun InventoryFailedPanes(
@@ -76,7 +71,7 @@ internal fun InventoryFailedPanes(
 private fun InventoryFailedPanesPreview() {
     BackupPreviewTheme {
         InventoryFailedPanes(
-            layout = PreviewLayout,
+            layout = PreviewPhoneLayout,
             titleStyle = MaterialTheme.typography.headlineLargeEmphasized,
             contentPadding = PaddingValues(top = 72.dp, bottom = 16.dp),
             footer = {},

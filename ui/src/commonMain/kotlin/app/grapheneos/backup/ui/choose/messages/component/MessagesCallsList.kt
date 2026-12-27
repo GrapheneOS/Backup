@@ -13,9 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -29,10 +26,10 @@ import app.grapheneos.backup.ui.common.components.format.byteSizeOf
 import app.grapheneos.backup.ui.common.components.format.byteSizeText
 import app.grapheneos.backup.ui.common.components.format.englishPluralOf
 import app.grapheneos.backup.ui.common.components.format.formatCount
-import app.grapheneos.backup.ui.common.components.keyboardFocusRing
+import app.grapheneos.backup.ui.common.components.listItemShapes
 import app.grapheneos.backup.ui.common.components.segmentedListItemColors
 import app.grapheneos.backup.ui.common.components.segmentedListItemShape
-import app.grapheneos.backup.ui.common.components.segmentedListItemShapes
+import app.grapheneos.backup.ui.common.components.toggleableListItem
 import app.grapheneos.backup.ui.common.icons.CallLogIcon
 import app.grapheneos.backup.ui.common.icons.SmsIcon
 import app.grapheneos.backup.ui.core.BackupPreviewTheme
@@ -132,17 +129,15 @@ private fun PartRow(
 ) {
     SegmentedListItem(
         onClick = { onCheckedChange(!checked) },
-        shapes = segmentedListItemShapes(
+        shapes = listItemShapes(
             shape = shape,
         ),
         modifier = modifier
-            .keyboardFocusRing(
+            .toggleableListItem(
+                role = Role.Switch,
+                state = ToggleableState(checked),
                 shape = shape,
-            )
-            .semantics {
-                role = Role.Switch
-                toggleableState = ToggleableState(checked)
-            },
+            ),
         leadingContent = {
             CategoryIcon(
                 icon = icon,

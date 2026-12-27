@@ -3,7 +3,7 @@ package app.grapheneos.backup.ui.choose.settings.screen
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
-import app.grapheneos.backup.ui.choose.settings.component.LOADER_DELAY
+import app.grapheneos.backup.ui.choose.category.component.LOADER_DELAY
 import app.grapheneos.backup.ui.choose.settings.screen.model.SettingsUiState
 import app.grapheneos.backup.ui.resources.Res
 import app.grapheneos.backup.ui.resources.choose_counting

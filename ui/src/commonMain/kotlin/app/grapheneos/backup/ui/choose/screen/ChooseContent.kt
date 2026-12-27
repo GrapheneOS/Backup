@@ -37,6 +37,7 @@ import app.grapheneos.backup.ui.common.components.segmentedListItemShapes
 import app.grapheneos.backup.ui.common.icons.RefreshIcon
 import app.grapheneos.backup.ui.core.BackupPreviewTheme
 import app.grapheneos.backup.ui.core.PreviewPhoneLandscapeWindow
+import app.grapheneos.backup.ui.core.PreviewPhoneLayout
 import app.grapheneos.backup.ui.core.PreviewPhoneWindow
 import app.grapheneos.backup.ui.navigation.WindowLayout
 import app.grapheneos.backup.ui.navigation.WindowWidthClass
@@ -50,11 +51,6 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-
-private val PreviewLayout = WindowLayout(
-    widthClass = WindowWidthClass.Compact,
-    short = false,
-)
 
 private val PreviewShortLayout = WindowLayout(
     widthClass = WindowWidthClass.Expanded,
@@ -448,7 +444,7 @@ private fun ChooseContentInventoryFailedShortPreview() {
 private fun PreviewChooseContent(
     state: ChooseUiState,
     modifier: Modifier = Modifier,
-    layout: WindowLayout = PreviewLayout,
+    layout: WindowLayout = PreviewPhoneLayout,
 ) {
     BackupPreviewTheme(
         modifier = modifier,

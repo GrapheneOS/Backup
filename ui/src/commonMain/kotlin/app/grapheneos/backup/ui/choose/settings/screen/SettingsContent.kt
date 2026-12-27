@@ -13,19 +13,14 @@ import app.grapheneos.backup.ui.common.components.PlainNote
 import app.grapheneos.backup.ui.common.icons.InfoIcon
 import app.grapheneos.backup.ui.common.icons.ShieldIcon
 import app.grapheneos.backup.ui.core.BackupPreviewTheme
+import app.grapheneos.backup.ui.core.PreviewPhoneLayout
 import app.grapheneos.backup.ui.core.PreviewPhoneWindow
 import app.grapheneos.backup.ui.navigation.WindowLayout
-import app.grapheneos.backup.ui.navigation.WindowWidthClass
 import app.grapheneos.backup.ui.resources.Res
 import app.grapheneos.backup.ui.resources.cat_settings
 import app.grapheneos.backup.ui.resources.settings_nothing_supported
 import app.grapheneos.backup.ui.resources.settings_security_body
 import app.grapheneos.backup.ui.resources.settings_security_title
-
-private val PreviewPhoneLayout = WindowLayout(
-    widthClass = WindowWidthClass.Compact,
-    short = false,
-)
 
 @Composable
 internal fun SettingsContent(

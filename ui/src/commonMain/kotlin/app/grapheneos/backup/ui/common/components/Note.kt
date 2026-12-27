@@ -6,23 +6,28 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.grapheneos.backup.ui.common.icons.FolderCopyIcon
 import app.grapheneos.backup.ui.common.icons.InfoIcon
 import app.grapheneos.backup.ui.common.icons.ShieldIcon
 import app.grapheneos.backup.ui.common.icons.TouchAppIcon
 import app.grapheneos.backup.ui.core.BackupPreviewTheme
 import app.grapheneos.backup.ui.resources.Res
 import app.grapheneos.backup.ui.resources.connect_confirm_note
+import app.grapheneos.backup.ui.resources.folders_note
 import app.grapheneos.backup.ui.resources.msgs_whole_note
 import app.grapheneos.backup.ui.resources.settings_security_body
 import app.grapheneos.backup.ui.resources.settings_security_title
@@ -31,6 +36,9 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val CAPITAL_HEIGHT_FRACTION = 0.7f
+
+// Lines the text up with the icons of the CheckboxListItem rows above it.
+private val FootnoteIconSpacing = 24.dp
 
 // Points to an action the user takes elsewhere, such as on the other phone.
 @Composable
@@ -86,6 +94,30 @@ internal fun PlainNote(
     }
 }
 
+/** Explains the whole list above it, so unlike a note it has no container. */
+@Composable
+internal fun Footnote(
+    icon: ImageVector,
+    text: StringResource,
+    modifier: Modifier = Modifier,
+) {
+    CompositionLocalProvider(
+        value = LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant,
+    ) {
+        IconAtFirstLine(
+            icon = icon,
+            firstLineStyle = MaterialTheme.typography.bodyMedium,
+            spacing = FootnoteIconSpacing,
+            modifier = modifier,
+        ) {
+            Text(
+                text = stringResource(text),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
+}
+
 @Composable
 private fun NoteSurface(
     icon: ImageVector,
@@ -94,39 +126,56 @@ private fun NoteSurface(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    val capitalHeight = with(LocalDensity.current) {
-        firstLineStyle.fontSize.toPx() * CAPITAL_HEIGHT_FRACTION
-    }
-
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.largeIncreased,
         color = color,
     ) {
-        Row(
+        IconAtFirstLine(
+            icon = icon,
+            firstLineStyle = firstLineStyle,
+            spacing = 16.dp,
             modifier = Modifier
                 .padding(
                     horizontal = 20.dp,
                     vertical = 16.dp,
                 ),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            content = content,
+        )
+    }
+}
+
+@Composable
+private fun IconAtFirstLine(
+    icon: ImageVector,
+    firstLineStyle: TextStyle,
+    spacing: Dp,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val capitalHeight = with(LocalDensity.current) {
+        firstLineStyle.fontSize.toPx() * CAPITAL_HEIGHT_FRACTION
+    }
+
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(spacing),
+    ) {
+        // Centers the icon on the capital letters of the first line. The line height can't be used:
+        // at a large font scale Android makes the line taller than lineHeight.toDp() returns.
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier
+                .alignBy { measured ->
+                    measured.measuredHeight / 2 + (capitalHeight / 2).roundToInt()
+                },
+        )
+        Box(
+            modifier = Modifier
+                .alignByBaseline(),
         ) {
-            // Centers the icon on the capital letters of the first line. The line height can't be used:
-            // at a large font scale Android makes the line taller than lineHeight.toDp() returns.
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier
-                    .alignBy { measured ->
-                        measured.measuredHeight / 2 + (capitalHeight / 2).roundToInt()
-                    },
-            )
-            Box(
-                modifier = Modifier
-                    .alignByBaseline(),
-            ) {
-                content()
-            }
+            content()
         }
     }
 }
@@ -152,6 +201,10 @@ private fun NotePreview() {
                 icon = ShieldIcon,
                 text = Res.string.settings_security_body,
                 title = Res.string.settings_security_title,
+            )
+            Footnote(
+                icon = FolderCopyIcon,
+                text = Res.string.folders_note,
             )
         }
     }

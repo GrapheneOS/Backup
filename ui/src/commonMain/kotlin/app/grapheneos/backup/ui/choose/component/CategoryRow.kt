@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -33,6 +32,7 @@ import app.grapheneos.backup.ui.common.components.format.byteSizeOf
 import app.grapheneos.backup.ui.common.components.format.byteSizeText
 import app.grapheneos.backup.ui.common.components.format.englishPluralOf
 import app.grapheneos.backup.ui.common.components.format.formatCount
+import app.grapheneos.backup.ui.common.components.isLargeFont
 import app.grapheneos.backup.ui.common.components.segmentedListItemColors
 import app.grapheneos.backup.ui.common.components.segmentedListItemShapes
 import app.grapheneos.backup.ui.common.icons.AppsIcon
@@ -74,8 +74,6 @@ import org.jetbrains.compose.resources.stringResource
 internal const val SWITCH_DIVIDER_TAG = "switchDivider"
 
 private val SwitchDividerHeight = 32.dp
-
-private const val LARGE_FONT_SCALE = 1.5f
 
 @Composable
 internal fun CategoryRow(
@@ -148,14 +146,12 @@ private fun CategorySwitch(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val largeFont = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
-
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (!largeFont) {
+        if (!isLargeFont()) {
             VerticalDivider(
                 modifier = Modifier
                     .height(SwitchDividerHeight)

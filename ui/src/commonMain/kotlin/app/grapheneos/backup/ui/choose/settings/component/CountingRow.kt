@@ -7,25 +7,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import app.grapheneos.backup.ui.choose.category.component.rememberLoaderVisible
 import app.grapheneos.backup.ui.common.components.WaitingStatus
 import app.grapheneos.backup.ui.core.BackupPreviewTheme
 import app.grapheneos.backup.ui.resources.Res
 import app.grapheneos.backup.ui.resources.choose_counting
-import kotlin.time.Duration.Companion.milliseconds
-import kotlinx.coroutines.delay
-
-// Counting can end just after the screen opens. Without the delay the loader would flash, and a
-// screen reader would announce it.
-internal val LOADER_DELAY = 500.milliseconds
 
 // The height of one group with its two lines of text.
 private val RowMinHeight = 72.dp
@@ -34,17 +24,8 @@ private val RowMinHeight = 72.dp
 internal fun CountingRow(
     modifier: Modifier = Modifier,
 ) {
-    var loaderVisible by remember { mutableStateOf(false) }
-
-    LaunchedEffect(
-        key1 = Unit,
-    ) {
-        delay(LOADER_DELAY)
-        loaderVisible = true
-    }
-
     CountingCard(
-        loaderVisible = loaderVisible,
+        loaderVisible = rememberLoaderVisible(),
         modifier = modifier,
     )
 }

@@ -13,9 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -41,17 +38,15 @@ internal fun SegmentedCheckboxRow(
 ) {
     SegmentedListItem(
         onClick = { onCheckedChange(!checked) },
-        shapes = segmentedListItemShapes(
+        shapes = listItemShapes(
             shape = shape,
         ),
         modifier = modifier
-            .keyboardFocusRing(
+            .toggleableListItem(
+                role = Role.Checkbox,
+                state = ToggleableState(checked),
                 shape = shape,
-            )
-            .semantics {
-                role = Role.Checkbox
-                toggleableState = ToggleableState(checked)
-            },
+            ),
         enabled = enabled,
         leadingContent = {
             Checkbox(

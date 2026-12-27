@@ -11,17 +11,12 @@ import app.grapheneos.backup.ui.choose.messages.screen.model.MessagesCallsUiStat
 import app.grapheneos.backup.ui.common.components.PlainNote
 import app.grapheneos.backup.ui.common.icons.InfoIcon
 import app.grapheneos.backup.ui.core.BackupPreviewTheme
+import app.grapheneos.backup.ui.core.PreviewPhoneLayout
 import app.grapheneos.backup.ui.core.PreviewPhoneWindow
 import app.grapheneos.backup.ui.navigation.WindowLayout
-import app.grapheneos.backup.ui.navigation.WindowWidthClass
 import app.grapheneos.backup.ui.resources.Res
 import app.grapheneos.backup.ui.resources.cat_messages_calls
 import app.grapheneos.backup.ui.resources.msgs_whole_note
-
-private val PreviewPhoneLayout = WindowLayout(
-    widthClass = WindowWidthClass.Compact,
-    short = false,
-)
 
 @Composable
 internal fun MessagesCallsContent(

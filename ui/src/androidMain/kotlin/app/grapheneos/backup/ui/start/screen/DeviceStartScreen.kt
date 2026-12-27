@@ -31,6 +31,7 @@ import app.grapheneos.backup.ui.common.icons.InstallMobileIcon
 import app.grapheneos.backup.ui.core.BackupPreviewTheme
 import app.grapheneos.backup.ui.core.DeviceTheme
 import app.grapheneos.backup.ui.core.PreviewDeviceSizes
+import app.grapheneos.backup.ui.core.PreviewPhoneLayout
 import app.grapheneos.backup.ui.navigation.WindowLayout
 import app.grapheneos.backup.ui.navigation.WindowWidthClass
 import app.grapheneos.backup.ui.navigation.currentWindowLayout
@@ -272,10 +273,7 @@ private fun StartTexts(
 private fun DeviceStartScreenPreview() {
     BackupPreviewTheme {
         DeviceStartScreen(
-            layout = WindowLayout(
-                widthClass = WindowWidthClass.Compact,
-                short = false,
-            ),
+            layout = PreviewPhoneLayout,
             onPhoneClick = {},
             onComputerClick = {},
         )

@@ -1,5 +1,6 @@
 package app.grapheneos.backup.ui.common.components
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
@@ -12,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import app.grapheneos.backup.ui.common.icons.InfoIcon
 import app.grapheneos.backup.ui.core.DeviceTheme
 import app.grapheneos.backup.ui.resources.Res
+import app.grapheneos.backup.ui.resources.folders_note
 import app.grapheneos.backup.ui.resources.settings_security_body
 import app.grapheneos.backup.ui.resources.settings_security_title
 import app.grapheneos.backup.ui.testutil.textLayoutResult
@@ -53,6 +55,27 @@ internal class NoteTest {
 
             assertIconCenteredOnFirstLine(
                 text = getString(Res.string.settings_security_body),
+            )
+        }
+    }
+
+    @Test
+    fun footnoteIcon_largeText_isCenteredOnFirstLine() {
+        runComposeUiTest {
+            setContent {
+                DeviceTheme {
+                    Footnote(
+                        icon = InfoIcon,
+                        text = Res.string.folders_note,
+                        modifier = Modifier
+                            .testTag(NOTE_TAG)
+                            .padding(horizontal = IconStart),
+                    )
+                }
+            }
+
+            assertIconCenteredOnFirstLine(
+                text = getString(Res.string.folders_note),
             )
         }
     }
