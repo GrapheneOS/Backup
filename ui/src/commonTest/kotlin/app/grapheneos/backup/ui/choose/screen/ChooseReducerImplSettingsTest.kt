@@ -4,7 +4,6 @@ import app.grapheneos.backup.source.d2d.data.model.DataCategory
 import app.grapheneos.backup.source.d2d.data.model.SettingsGroup
 import app.grapheneos.backup.ui.choose.data.FULL_INVENTORY_BYTES
 import app.grapheneos.backup.ui.choose.data.everyCategoryButSettings
-import app.grapheneos.backup.ui.choose.data.fullInventory
 import app.grapheneos.backup.ui.choose.data.model.DataSelection
 import app.grapheneos.backup.ui.choose.data.model.ItemSelection
 import app.grapheneos.backup.ui.choose.data.onlyTextSize
@@ -14,11 +13,8 @@ import app.grapheneos.backup.ui.choose.screen.model.ChooseUiState
 import app.grapheneos.backup.ui.choose.screen.model.StorageSelection
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertIs
 
 internal class ChooseReducerImplSettingsTest {
-    private val reducer = ChooseReducerImpl()
-
     @Test
     fun onInventoryChange_groupOff_summarizesSelectedGroups() {
         val state = countedWith(selection = DataSelection(settings = onlyTextSize))
@@ -69,16 +65,6 @@ internal class ChooseReducerImplSettingsTest {
             ),
             actual = state.settingsSummary(),
         )
-    }
-
-    private fun countedWith(selection: DataSelection): ChooseUiState.Choosing {
-        val state = reducer.onInventoryChange(
-            state = reducer.initialState(),
-            counted = fullInventory,
-            selection = selection,
-        )
-
-        return assertIs<ChooseUiState.Choosing>(value = state)
     }
 
     private fun ChooseUiState.Choosing.settingsSummary(): CategorySummary? {

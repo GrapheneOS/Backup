@@ -69,6 +69,8 @@
     <string name="choose_count_calls_other">%1$s calls</string>
     <string name="choose_count_apps">%1$s · %2$s with data</string>
     <string name="choose_count_photos">%1$s · %2$s</string>
+    <!-- With only one folder the choice is never partial, so this needs no singular. -->
+    <string name="choose_count_folders_partial">%1$s of %2$s folders · %3$s</string>
     <string name="choose_count_settings_one">Supported: %1$s group</string>
     <string name="choose_count_settings_other">Supported: %1$s groups</string>
     <!-- With only one supported group the choice is never partial, so this needs no singular. -->

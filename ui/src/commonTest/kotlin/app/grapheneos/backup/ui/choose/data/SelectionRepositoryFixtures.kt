@@ -1,6 +1,7 @@
 package app.grapheneos.backup.ui.choose.data
 
 import app.grapheneos.backup.source.d2d.data.model.DataCategory
+import app.grapheneos.backup.source.d2d.data.model.FolderPath
 import app.grapheneos.backup.source.d2d.data.model.SettingsGroup
 import app.grapheneos.backup.ui.choose.data.model.DataSelection
 import app.grapheneos.backup.ui.choose.data.model.ItemSelection
@@ -12,12 +13,24 @@ internal val sampleConnectionId = ConnectionId(value = "connection")
 
 internal val everyCategoryButMessages = DataCategory.entries.toSet() - DataCategory.MESSAGES_CALLS
 
+internal val everyCategoryButPhotos = DataCategory.entries.toSet() - DataCategory.PHOTOS
+
 internal val everyCategoryButSettings = DataCategory.entries.toSet() - DataCategory.SETTINGS
+
+internal val onlyScreenshots = ItemSelection.Only<FolderPath?>(items = setOf(screenshotsPath))
 
 internal val onlyTextSize = ItemSelection.Only(items = setOf(SettingsGroup.TEXT_SIZE))
 
 internal fun selectionUpdates(): Channel<DataSelection> {
     return Channel(capacity = Channel.UNLIMITED)
+}
+
+internal fun SelectionRepository.setPhotosChecked(checked: Boolean) {
+    setCategoryChecked(
+        connectionId = sampleConnectionId,
+        category = DataCategory.PHOTOS,
+        checked = checked,
+    )
 }
 
 internal fun SelectionRepository.uncheckEveryMessagesPart() {

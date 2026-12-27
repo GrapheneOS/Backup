@@ -30,6 +30,7 @@ public sealed interface CategoryInventory {
         override val sizeBytes: Long = apps.sumOf(AppInventory::sizeBytes)
     }
 
+    /** Lists the folders that hold images and videos by their full path, such as "DCIM/Camera". */
     public data class Photos(
         val folders: List<Folder>,
     ) : CategoryInventory {
@@ -37,6 +38,10 @@ public sealed interface CategoryInventory {
         override val sizeBytes: Long = folders.sumOf(Folder::sizeBytes)
     }
 
+    /**
+     * Lists the files that are not images or videos by their top-level folder, so
+     * "Download/Books/novel.pdf" counts towards "Download".
+     */
     public data class Files(
         val folders: List<Folder>,
     ) : CategoryInventory {

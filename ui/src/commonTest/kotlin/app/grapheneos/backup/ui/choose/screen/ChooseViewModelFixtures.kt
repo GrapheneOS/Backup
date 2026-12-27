@@ -7,6 +7,7 @@ import app.grapheneos.backup.ui.choose.data.FreeSpaceSource
 import app.grapheneos.backup.ui.choose.data.SelectionRepository
 import app.grapheneos.backup.ui.choose.data.SelectionRepositoryImpl
 import app.grapheneos.backup.ui.choose.data.freeSpaceReadings
+import app.grapheneos.backup.ui.choose.data.fullInventory
 import app.grapheneos.backup.ui.choose.data.inventoryUpdates
 import app.grapheneos.backup.ui.choose.data.messagesInventory
 import app.grapheneos.backup.ui.choose.data.model.DataSelection
@@ -67,6 +68,17 @@ internal fun selectionRepositoryOf(selection: ReceiveChannel<DataSelection>): Se
         every { observeSelection(connectionId = sampleConnectionId) } returns
             selection.receiveAsFlow()
     }
+}
+
+internal fun countedWith(selection: DataSelection): ChooseUiState.Choosing {
+    val reducer = ChooseReducerImpl()
+    val state = reducer.onInventoryChange(
+        state = reducer.initialState(),
+        counted = fullInventory,
+        selection = selection,
+    )
+
+    return assertIs<ChooseUiState.Choosing>(value = state)
 }
 
 internal fun ChooseViewModel.choosing(): ChooseUiState.Choosing {

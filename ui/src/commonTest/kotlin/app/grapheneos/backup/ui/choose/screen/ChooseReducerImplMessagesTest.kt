@@ -2,21 +2,16 @@ package app.grapheneos.backup.ui.choose.screen
 
 import app.grapheneos.backup.ui.choose.data.FULL_INVENTORY_BYTES
 import app.grapheneos.backup.ui.choose.data.everyCategoryButMessages
-import app.grapheneos.backup.ui.choose.data.fullInventory
 import app.grapheneos.backup.ui.choose.data.messagesInventory
 import app.grapheneos.backup.ui.choose.data.model.DataSelection
 import app.grapheneos.backup.ui.choose.data.model.MessagesSelection
 import app.grapheneos.backup.ui.choose.screen.model.CategorySummary
-import app.grapheneos.backup.ui.choose.screen.model.ChooseUiState
 import app.grapheneos.backup.ui.choose.screen.model.MessagesCallsIncluded
 import app.grapheneos.backup.ui.choose.screen.model.StorageSelection
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertIs
 
 internal class ChooseReducerImplMessagesTest {
-    private val reducer = ChooseReducerImpl()
-
     @Test
     fun onInventoryChange_callsOff_summarizesSmsOnly() {
         val state =
@@ -86,15 +81,5 @@ internal class ChooseReducerImplMessagesTest {
             ),
             actual = state.messagesSummary(),
         )
-    }
-
-    private fun countedWith(selection: DataSelection): ChooseUiState.Choosing {
-        val state = reducer.onInventoryChange(
-            state = reducer.initialState(),
-            counted = fullInventory,
-            selection = selection,
-        )
-
-        return assertIs<ChooseUiState.Choosing>(value = state)
     }
 }

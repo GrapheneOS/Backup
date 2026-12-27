@@ -58,6 +58,7 @@ import app.grapheneos.backup.ui.resources.choose_count_apps
 import app.grapheneos.backup.ui.resources.choose_count_calls_one
 import app.grapheneos.backup.ui.resources.choose_count_calls_other
 import app.grapheneos.backup.ui.resources.choose_count_contacts
+import app.grapheneos.backup.ui.resources.choose_count_folders_partial
 import app.grapheneos.backup.ui.resources.choose_count_messages_one
 import app.grapheneos.backup.ui.resources.choose_count_messages_other
 import app.grapheneos.backup.ui.resources.choose_count_photos
@@ -212,6 +213,21 @@ private fun countLine(
             )
         }
 
+        is CategorySummary.SomeFolders -> {
+            val selectedFolders = formatCount(count = summary.selectedFolderCount)
+            val folders = formatCount(count = summary.folderCount)
+            val size = byteSizeText(
+                size = byteSizeOf(bytes = summary.sizeBytes),
+            )
+
+            stringResource(
+                Res.string.choose_count_folders_partial,
+                selectedFolders,
+                folders,
+                size,
+            )
+        }
+
         is CategorySummary.Settings -> {
             settingsCountLine(
                 summary = summary,
@@ -336,7 +352,7 @@ private fun CategoryRowPreview() {
                         sizeBytes = 4_000_000,
                     ),
                 ),
-                shapes = segmentedListItemShapes(index = 0, count = 3),
+                shapes = segmentedListItemShapes(index = 0, count = 4),
                 onClick = {},
                 onCheckedChange = {},
             )
@@ -351,7 +367,7 @@ private fun CategoryRowPreview() {
                         sizeBytes = 120_000_000,
                     ),
                 ),
-                shapes = segmentedListItemShapes(index = 1, count = 3),
+                shapes = segmentedListItemShapes(index = 1, count = 4),
                 onClick = {},
                 onCheckedChange = {},
             )
@@ -360,7 +376,21 @@ private fun CategoryRowPreview() {
                     category = DataCategory.APPS,
                     checked = true,
                 ),
-                shapes = segmentedListItemShapes(index = 2, count = 3),
+                shapes = segmentedListItemShapes(index = 2, count = 4),
+                onClick = {},
+                onCheckedChange = {},
+            )
+            CategoryRow(
+                row = CategoryUiModel(
+                    category = DataCategory.PHOTOS,
+                    checked = true,
+                    summary = CategorySummary.SomeFolders(
+                        folderCount = 7,
+                        selectedFolderCount = 5,
+                        sizeBytes = 22_200_000_000,
+                    ),
+                ),
+                shapes = segmentedListItemShapes(index = 3, count = 4),
                 onClick = {},
                 onCheckedChange = {},
             )

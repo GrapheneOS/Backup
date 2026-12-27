@@ -40,6 +40,14 @@ internal sealed interface CategorySummary {
         override val sizeBytes: Long,
     ) : CategorySummary
 
+    /** Photos or files with only some of their folders selected. */
+    @Immutable
+    data class SomeFolders(
+        val folderCount: Int,
+        val selectedFolderCount: Int,
+        override val sizeBytes: Long,
+    ) : CategorySummary
+
     @Immutable
     data class Settings(
         val groupCount: Int,
