@@ -103,7 +103,7 @@ internal class ConnectScreenDeclinedHeadingTest {
     }
 
     @Test
-    @Config(qualifiers = "w320dp-h406dp-port", fontScale = 2f)
+    @Config(qualifiers = "w320dp-h380dp-port", fontScale = 2f)
     fun declinedHeading_compactWindowIconHiddenLargeText_staysInView() {
         runComposeUiTest {
             setConnectScreen(
@@ -193,7 +193,7 @@ internal class ConnectScreenDeclinedHeadingTest {
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h420dp-port", fontScale = 2f)
+    @Config(qualifiers = "w320dp-h406dp-port", fontScale = 2f)
     fun declinedHeading_compactWindowIconHiddenLargeText_keepsTopMargin() {
         runComposeUiTest {
             setConnectScreen(
@@ -202,7 +202,7 @@ internal class ConnectScreenDeclinedHeadingTest {
             )
 
             onNodeWithTag(DECLINED_ICON_TAG).assertDoesNotExist()
-            onNode(isHeading()).assertTopPositionInRootIsEqualTo(expectedTop = 72.dp)
+            onNode(isHeading()).assertTopPositionInRootIsEqualTo(expectedTop = 28.dp)
         }
     }
 }

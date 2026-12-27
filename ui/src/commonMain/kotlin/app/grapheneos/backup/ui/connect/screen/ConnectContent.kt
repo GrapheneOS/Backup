@@ -208,7 +208,7 @@ private fun WindowLayout.textPadding(besidePicture: Boolean): PaddingValues {
         short -> ShortTextPadding
         besidePicture -> PaddingValues(top = 56.dp, bottom = 16.dp)
         widthClass == WindowWidthClass.Medium -> PaddingValues(top = 24.dp, bottom = 16.dp)
-        else -> PaddingValues(top = 72.dp, bottom = 16.dp)
+        else -> PaddingValues(top = 28.dp, bottom = 16.dp)
     }
 }
 

@@ -2,12 +2,14 @@ package app.grapheneos.backup.ui.choose.screen
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTopPositionInRootIsEqualTo
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import app.grapheneos.backup.ui.choose.screen.model.ChooseEffect
 import app.grapheneos.backup.ui.navigation.expandedLayout
 import app.grapheneos.backup.ui.resources.Res
@@ -36,6 +38,17 @@ internal class ChooseScreenTest {
             val title = getString(Res.string.choose_title_device)
 
             onNode(isHeading() and hasText(title)).assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun title_compactWindow_leavesNoRoomForTopBar() {
+        runComposeUiTest {
+            val screenModel = createChooseScreenModel(initialUiState = everyCategoryCounted)
+
+            setChooseScreen(screenModel = screenModel)
+
+            onNode(isHeading()).assertTopPositionInRootIsEqualTo(expectedTop = 28.dp)
         }
     }
 

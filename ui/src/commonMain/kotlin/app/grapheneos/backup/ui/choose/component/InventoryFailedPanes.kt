@@ -78,7 +78,7 @@ private fun InventoryFailedPanesPreview() {
         InventoryFailedPanes(
             layout = PreviewLayout,
             titleStyle = MaterialTheme.typography.headlineLargeEmphasized,
-            contentPadding = PaddingValues(top = 72.dp, bottom = 16.dp),
+            contentPadding = PaddingValues(top = 28.dp, bottom = 16.dp),
             footer = {},
         )
     }
