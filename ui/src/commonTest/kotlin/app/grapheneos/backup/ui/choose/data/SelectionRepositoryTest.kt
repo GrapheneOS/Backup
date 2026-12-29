@@ -38,9 +38,7 @@ internal class SelectionRepositoryTest {
                 )
 
                 assertEquals(
-                    expected = DataSelection(
-                        checkedCategories = DataCategory.entries.toSet() - DataCategory.PHOTOS,
-                    ),
+                    expected = DataSelection(checkedCategories = everyCategoryButPhotos),
                     actual = awaitItem(),
                 )
             }
@@ -98,9 +96,7 @@ internal class SelectionRepositoryTest {
 
             repository.observeSelection(connectionId = otherConnectionId).test {
                 assertEquals(
-                    expected = DataSelection(
-                        checkedCategories = DataCategory.entries.toSet() - DataCategory.PHOTOS,
-                    ),
+                    expected = DataSelection(checkedCategories = everyCategoryButPhotos),
                     actual = awaitItem(),
                 )
             }
@@ -120,9 +116,7 @@ internal class SelectionRepositoryTest {
 
             repository.observeSelection(connectionId = sampleConnectionId).test {
                 assertEquals(
-                    expected = DataSelection(
-                        checkedCategories = DataCategory.entries.toSet() - DataCategory.PHOTOS,
-                    ),
+                    expected = DataSelection(checkedCategories = everyCategoryButPhotos),
                     actual = awaitItem(),
                 )
             }

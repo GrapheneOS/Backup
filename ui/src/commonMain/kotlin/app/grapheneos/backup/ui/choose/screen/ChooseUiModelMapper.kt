@@ -4,6 +4,7 @@ import app.grapheneos.backup.source.d2d.data.model.AppInventory
 import app.grapheneos.backup.source.d2d.data.model.CategoryInventory
 import app.grapheneos.backup.source.d2d.data.model.DataCategory
 import app.grapheneos.backup.source.d2d.data.model.Folder
+import app.grapheneos.backup.source.d2d.data.model.FolderPath
 import app.grapheneos.backup.source.d2d.data.model.SettingsGroup
 import app.grapheneos.backup.ui.choose.data.model.DataSelection
 import app.grapheneos.backup.ui.choose.data.model.ItemSelection
@@ -98,13 +99,17 @@ private fun CategoryInventory.toSummary(selection: DataSelection): CategorySumma
         }
 
         is CategoryInventory.Photos -> {
-            CategorySummary.Photos(
-                count = folders.sumOf(Folder::itemCount),
-                sizeBytes = sizeBytes,
-            )
+            someFoldersOf(folders = folders, selection = selection.photos)
+                ?: CategorySummary.Photos(
+                    count = folders.sumOf(Folder::itemCount),
+                    sizeBytes = sizeBytes,
+                )
         }
 
-        is CategoryInventory.Files -> CategorySummary.Files(sizeBytes = sizeBytes)
+        is CategoryInventory.Files -> {
+            someFoldersOf(folders = folders, selection = selection.files)
+                ?: CategorySummary.Files(sizeBytes = sizeBytes)
+        }
 
         is CategoryInventory.Settings -> toSummary(selection = selection.settings)
     }
@@ -125,6 +130,26 @@ private fun CategoryInventory.MessagesCalls.toSummary(
         included = selection.toMessagesCallsIncluded(),
         sizeBytes = selectedBytes,
     )
+}
+
+// Null when every folder is selected.
+private fun someFoldersOf(
+    folders: List<Folder>,
+    selection: ItemSelection<FolderPath?>,
+): CategorySummary.SomeFolders? {
+    val selectedFolders = folders.filter { folder -> selection.includes(item = folder.path) }
+
+    return when (selectedFolders.size) {
+        folders.size -> null
+
+        else -> {
+            CategorySummary.SomeFolders(
+                folderCount = folders.size,
+                selectedFolderCount = selectedFolders.size,
+                sizeBytes = selectedFolders.sumOf(Folder::sizeBytes),
+            )
+        }
+    }
 }
 
 private fun CategoryInventory.Settings.toSummary(

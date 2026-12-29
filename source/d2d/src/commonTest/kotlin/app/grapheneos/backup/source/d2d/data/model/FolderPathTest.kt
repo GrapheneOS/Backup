@@ -16,6 +16,16 @@ internal class FolderPathTest {
     }
 
     @Test
+    fun name_nestedFolder_isLastSegment() {
+        assertEquals(expected = "Camera", actual = FolderPath(value = "DCIM/Camera").name)
+    }
+
+    @Test
+    fun name_topLevelFolder_isWholePath() {
+        assertEquals(expected = "Download", actual = FolderPath(value = "Download").name)
+    }
+
+    @Test
     fun folderPath_parentSegment_isRejected() {
         assertFailsWith<IllegalArgumentException> {
             FolderPath(value = "DCIM/../../data")

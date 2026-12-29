@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
@@ -102,9 +103,18 @@ internal class ChooseViewModel(
 
     private suspend fun collectInventory() {
         combine(
-            // combine waits for both flows, so start with an empty list: the switches then react
-            // before the other phone has counted anything.
-            flow = inventorySource.observeInventory().onStart { emit(emptyList()) },
+            flow = inventorySource.observeInventory()
+                // Before combine, so the screen doesn't briefly show the new inventory with the old
+                // selection, such as "0 of 1 folders" when the selected folder is gone.
+                .onEach { counted ->
+                    selectionRepository.dropMissingItems(
+                        connectionId = connectionId,
+                        counted = counted,
+                    )
+                }
+                // combine waits for both flows, so start with an empty list: the switches then react
+                // before the other phone has counted anything.
+                .onStart { emit(emptyList()) },
             flow2 = selectionRepository.observeSelection(connectionId = connectionId),
             transform = ::Pair,
         ).catch { cause ->

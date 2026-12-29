@@ -31,15 +31,15 @@ internal fun <T> ItemSelection<T>.orEverything(): ItemSelection<T> {
     }
 }
 
-internal fun <T> ItemSelection<T>.withItem(
-    item: T,
+internal fun <T> ItemSelection<T>.withItems(
+    items: Set<T>,
     checked: Boolean,
     allItems: Set<T>,
 ): ItemSelection<T> {
     val current = allItems.filter { candidate -> includes(item = candidate) }.toSet()
     val changed = when {
-        checked -> current + item
-        else -> current - item
+        checked -> current + items
+        else -> current - items
     }
 
     // With no items to choose from, unchecking one must not count as everything being checked.
@@ -48,5 +48,12 @@ internal fun <T> ItemSelection<T>.withItem(
     return when {
         everyItemChecked -> ItemSelection.Everything
         else -> ItemSelection.Only(items = changed)
+    }
+}
+
+internal fun <T> ItemSelection<T>.withoutMissing(availableItems: Set<T>): ItemSelection<T> {
+    return when (this) {
+        ItemSelection.Everything -> this
+        is ItemSelection.Only -> ItemSelection.Only(items = items.intersect(availableItems))
     }
 }

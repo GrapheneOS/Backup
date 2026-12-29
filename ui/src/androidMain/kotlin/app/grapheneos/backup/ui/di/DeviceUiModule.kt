@@ -11,6 +11,7 @@ import app.grapheneos.backup.ui.choose.data.FreeSpaceSource
 import app.grapheneos.backup.ui.choose.data.FreeSpaceSourceImpl
 import app.grapheneos.backup.ui.choose.data.SelectionRepository
 import app.grapheneos.backup.ui.choose.data.SelectionRepositoryImpl
+import app.grapheneos.backup.ui.choose.folders.screen.FoldersViewModel
 import app.grapheneos.backup.ui.choose.messages.screen.MessagesCallsViewModel
 import app.grapheneos.backup.ui.choose.screen.ChooseReducer
 import app.grapheneos.backup.ui.choose.screen.ChooseReducerImpl
@@ -66,6 +67,16 @@ public val deviceUiModule: Module = module {
     viewModel { parameters ->
         MessagesCallsViewModel(
             connectionId = parameters.get(),
+            inventorySource = get(),
+            selectionRepository = get(),
+            mainDispatcher = get(qualifier = MainDispatcher),
+        )
+    }
+
+    viewModel { parameters ->
+        FoldersViewModel(
+            connectionId = parameters.get(),
+            category = parameters.get(),
             inventorySource = get(),
             selectionRepository = get(),
             mainDispatcher = get(qualifier = MainDispatcher),

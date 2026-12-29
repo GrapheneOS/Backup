@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import app.grapheneos.backup.source.d2d.data.model.DataCategory
 import app.grapheneos.backup.source.d2d.data.model.InventoryReadException
 import app.grapheneos.backup.source.d2d.data.model.PhoneDisconnectedException
+import app.grapheneos.backup.ui.choose.category.screen.model.CategoryEffect
 import app.grapheneos.backup.ui.choose.data.SelectionRepository
 import app.grapheneos.backup.ui.choose.data.SelectionRepositoryImpl
 import app.grapheneos.backup.ui.choose.data.contactsInventory
@@ -12,7 +13,6 @@ import app.grapheneos.backup.ui.choose.data.inventoryUpdates
 import app.grapheneos.backup.ui.choose.data.model.MessagesPart
 import app.grapheneos.backup.ui.choose.data.sampleConnectionId
 import app.grapheneos.backup.ui.choose.data.uncheckEveryMessagesPart
-import app.grapheneos.backup.ui.choose.messages.screen.model.MessagesCallsEffect
 import app.grapheneos.backup.ui.choose.messages.screen.model.MessagesCallsUiState
 import app.grapheneos.backup.ui.testutil.runViewModelTest
 import dev.mokkery.spy
@@ -157,7 +157,7 @@ internal class MessagesCallsViewModelTest {
 
             viewModel.effects.test {
                 assertEquals(
-                    expected = MessagesCallsEffect.PhoneDisconnected,
+                    expected = CategoryEffect.PhoneDisconnected,
                     actual = awaitItem(),
                 )
             }
@@ -177,7 +177,7 @@ internal class MessagesCallsViewModelTest {
 
             viewModel.effects.test {
                 assertEquals(
-                    expected = MessagesCallsEffect.InventoryFailed,
+                    expected = CategoryEffect.InventoryFailed,
                     actual = awaitItem(),
                 )
             }
