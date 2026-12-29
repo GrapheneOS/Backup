@@ -6,7 +6,9 @@ import android.os.storage.StorageManager
 import androidx.lifecycle.viewModelScope
 import app.grapheneos.backup.ui.choose.data.FreeSpaceSource
 import app.grapheneos.backup.ui.choose.data.SelectionRepository
+import app.grapheneos.backup.ui.choose.data.model.FolderCategory
 import app.grapheneos.backup.ui.choose.data.sampleConnectionId
+import app.grapheneos.backup.ui.choose.folders.screen.FoldersViewModel
 import app.grapheneos.backup.ui.choose.messages.screen.MessagesCallsViewModel
 import app.grapheneos.backup.ui.choose.screen.ChooseViewModel
 import app.grapheneos.backup.ui.choose.settings.screen.SettingsViewModel
@@ -122,6 +124,31 @@ internal class DeviceUiModuleTest {
 
             val viewModel = application.koin.getOrNull<MessagesCallsViewModel>(
                 parameters = { parametersOf(sampleConnectionId) },
+            )
+            viewModel?.viewModelScope?.cancel()
+            application.close()
+
+            assertNotNull(actual = viewModel)
+        }
+    }
+
+    @Test
+    fun deviceUiModule_addedToUiModule_resolvesFoldersViewModel() {
+        runViewModelTest { dispatcher ->
+            val application = koinApplication {
+                modules(
+                    modules = listOf(
+                        uiModule,
+                        deviceUiModule,
+                        module {
+                            single<CoroutineDispatcher>(qualifier = IoDispatcher) { dispatcher }
+                        },
+                    ),
+                )
+            }
+
+            val viewModel = application.koin.getOrNull<FoldersViewModel>(
+                parameters = { parametersOf(sampleConnectionId, FolderCategory.PHOTOS) },
             )
             viewModel?.viewModelScope?.cancel()
             application.close()

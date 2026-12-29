@@ -1,8 +1,5 @@
 package app.grapheneos.backup.ui.choose.messages.screen
 
-import androidx.compose.ui.test.SemanticsNodeInteraction
-import androidx.compose.ui.test.getBoundsInRoot
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -12,8 +9,8 @@ import app.grapheneos.backup.ui.navigation.shortExpandedLayout
 import app.grapheneos.backup.ui.resources.Res
 import app.grapheneos.backup.ui.resources.cat_messages_calls
 import app.grapheneos.backup.ui.resources.cd_back
+import app.grapheneos.backup.ui.testutil.assertUnclipped
 import kotlin.test.Test
-import kotlin.test.assertEquals
 import org.jetbrains.compose.resources.getString
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -92,12 +89,5 @@ internal class MessagesCallsScreenLargeTextTest {
 
             assertUnclipped(node = onNodeWithContentDescription(getString(Res.string.cd_back)))
         }
-    }
-
-    private fun assertUnclipped(node: SemanticsNodeInteraction) {
-        assertEquals(
-            expected = node.getUnclippedBoundsInRoot(),
-            actual = node.getBoundsInRoot(),
-        )
     }
 }

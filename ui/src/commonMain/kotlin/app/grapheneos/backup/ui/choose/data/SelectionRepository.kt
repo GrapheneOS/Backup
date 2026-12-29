@@ -1,16 +1,22 @@
 package app.grapheneos.backup.ui.choose.data
 
+import app.grapheneos.backup.source.d2d.data.model.CategoryInventory
 import app.grapheneos.backup.source.d2d.data.model.DataCategory
+import app.grapheneos.backup.source.d2d.data.model.FolderPath
 import app.grapheneos.backup.source.d2d.data.model.SettingsGroup
 import app.grapheneos.backup.ui.choose.data.model.DataSelection
+import app.grapheneos.backup.ui.choose.data.model.FolderCategory
 import app.grapheneos.backup.ui.choose.data.model.MessagesPart
-import app.grapheneos.backup.ui.choose.data.model.isEmpty
+import app.grapheneos.backup.ui.choose.data.model.foldersToCopy
 import app.grapheneos.backup.ui.choose.data.model.messagesToCopy
 import app.grapheneos.backup.ui.choose.data.model.settingsToCopy
 import app.grapheneos.backup.ui.choose.data.model.withCategory
-import app.grapheneos.backup.ui.choose.data.model.withItem
+import app.grapheneos.backup.ui.choose.data.model.withFolders
+import app.grapheneos.backup.ui.choose.data.model.withItems
 import app.grapheneos.backup.ui.choose.data.model.withPart
 import app.grapheneos.backup.ui.choose.data.model.withSelectionResetIfEmpty
+import app.grapheneos.backup.ui.choose.data.model.withSettings
+import app.grapheneos.backup.ui.choose.data.model.withoutMissingItems
 import app.grapheneos.backup.ui.navigation.ConnectionId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,6 +43,25 @@ internal interface SelectionRepository {
         checked: Boolean,
         supportedGroups: Set<SettingsGroup>,
     )
+
+    // Switches the category on, or off once no folder in it is left. Switching folders on in a
+    // switched-off category selects only them. allPaths is every folder in the category.
+    // ItemSelection.Everything doesn't list them, so without this parameter the repository couldn't
+    // tell which folders stay selected when the user turns one off.
+    fun setFoldersChecked(
+        connectionId: ConnectionId,
+        category: FolderCategory,
+        paths: Set<FolderPath?>,
+        checked: Boolean,
+        allPaths: Set<FolderPath?>,
+    )
+
+    // Drops the selected folders and settings groups that the other phone no longer has, as when it
+    // is read again after a failure. A category that loses everything the user selected in it is
+    // switched off: selecting everything instead would copy what the user had turned off. A category
+    // with ItemSelection.Everything stays as it is, even if the other phone has nothing in it. So
+    // does a category that isn't in counted, because it is still being counted.
+    fun dropMissingItems(connectionId: ConnectionId, counted: List<CategoryInventory>)
 
     fun clearSelection(connectionId: ConnectionId)
 }
@@ -89,18 +114,40 @@ internal class SelectionRepositoryImpl : SelectionRepository {
         supportedGroups: Set<SettingsGroup>,
     ) {
         updateSelection(connectionId = connectionId) { current ->
-            val settings = current.settingsToCopy().withItem(
-                item = group,
-                checked = checked,
-                allItems = supportedGroups,
+            current.withSettings(
+                settings = current.settingsToCopy().withItems(
+                    items = setOf(group),
+                    checked = checked,
+                    allItems = supportedGroups,
+                ),
             )
+        }
+    }
 
-            current
-                .withCategory(
-                    category = DataCategory.SETTINGS,
-                    checked = !settings.isEmpty(),
-                )
-                .copy(settings = settings)
+    override fun setFoldersChecked(
+        connectionId: ConnectionId,
+        category: FolderCategory,
+        paths: Set<FolderPath?>,
+        checked: Boolean,
+        allPaths: Set<FolderPath?>,
+    ) {
+        updateSelection(connectionId = connectionId) { current ->
+            current.withFolders(
+                category = category,
+                folders = current.foldersToCopy(category = category).withItems(
+                    items = paths,
+                    checked = checked,
+                    allItems = allPaths,
+                ),
+            )
+        }
+    }
+
+    override fun dropMissingItems(connectionId: ConnectionId, counted: List<CategoryInventory>) {
+        updateSelection(connectionId = connectionId) { current ->
+            counted.fold(initial = current) { selection, inventory ->
+                selection.withoutMissingItems(inventory = inventory)
+            }
         }
     }
 

@@ -7,12 +7,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 
 internal fun ComposeUiTest.textLines(text: String): List<String> {
-    val results = mutableListOf<TextLayoutResult>()
-
-    onNodeWithText(text = text, useUnmergedTree = true)
-        .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { read -> read(results) }
-
-    val result = results.single()
+    val result = textLayoutResult(text = text)
 
     return List(result.lineCount) { line ->
         text.substring(
@@ -20,4 +15,13 @@ internal fun ComposeUiTest.textLines(text: String): List<String> {
             endIndex = result.getLineEnd(line),
         ).trim()
     }
+}
+
+internal fun ComposeUiTest.textLayoutResult(text: String): TextLayoutResult {
+    val results = mutableListOf<TextLayoutResult>()
+
+    onNodeWithText(text = text, useUnmergedTree = true)
+        .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { read -> read(results) }
+
+    return results.single()
 }

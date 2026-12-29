@@ -1,19 +1,12 @@
 package app.grapheneos.backup.ui.choose.messages.screen
 
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ComposeUiTestConfig
-import androidx.compose.ui.test.SemanticsNodeInteraction
-import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
 import app.grapheneos.backup.ui.navigation.WindowLayout
 import app.grapheneos.backup.ui.navigation.compactLayout
 import app.grapheneos.backup.ui.navigation.shortExpandedLayout
@@ -22,8 +15,9 @@ import app.grapheneos.backup.ui.resources.cd_back
 import app.grapheneos.backup.ui.resources.msgs_attachments
 import app.grapheneos.backup.ui.resources.msgs_calls
 import app.grapheneos.backup.ui.resources.msgs_sms
-import kotlin.math.floor
-import kotlin.math.roundToInt
+import app.grapheneos.backup.ui.testutil.RingSide
+import app.grapheneos.backup.ui.testutil.pixelAt
+import app.grapheneos.backup.ui.testutil.ringPoint
 import kotlin.test.Test
 import kotlin.test.assertNotEquals
 import org.jetbrains.compose.resources.getString
@@ -31,15 +25,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-
-// The middle of the ring's 3dp stroke, which starts 2dp outside the element.
-private val RingMiddleOutset = 3.5.dp
-
-private enum class RingSide {
-    Left,
-    Top,
-    Bottom,
-}
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -139,22 +124,4 @@ private fun runFocusRingTest(
 
         block()
     }
-}
-
-// The pixel under the middle of the ring on [side] of the node, halfway along that side.
-private fun ComposeUiTest.ringPoint(node: SemanticsNodeInteraction, side: RingSide): IntOffset {
-    val bounds = node.fetchSemanticsNode().boundsInRoot
-    val outset = with(density) { RingMiddleOutset.toPx() }
-    val centerX = bounds.center.x.roundToInt()
-    val centerY = bounds.center.y.roundToInt()
-
-    return when (side) {
-        RingSide.Left -> IntOffset(x = floor(bounds.left - outset).toInt(), y = centerY)
-        RingSide.Top -> IntOffset(x = centerX, y = floor(bounds.top - outset).toInt())
-        RingSide.Bottom -> IntOffset(x = centerX, y = floor(bounds.bottom + outset).toInt())
-    }
-}
-
-private fun ComposeUiTest.pixelAt(point: IntOffset): Color {
-    return onRoot().captureToImage().toPixelMap()[point.x, point.y]
 }

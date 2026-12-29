@@ -17,6 +17,11 @@ private val UNSAFE_SEGMENTS = setOf("", ".", "..")
 public value class FolderPath(
     public val value: String,
 ) {
+    public val name: String
+        get() {
+            return value.substringAfterLast(delimiter = '/')
+        }
+
     init {
         require(value.split('/').none { segment -> segment in UNSAFE_SEGMENTS }) {
             "Not a path inside the storage root"

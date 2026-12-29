@@ -17,7 +17,7 @@ internal fun segmentedListItemShapes(
     index: Int,
     count: Int,
 ): ListItemShapes {
-    return segmentedListItemShapes(
+    return listItemShapes(
         shape = segmentedListItemShape(
             index = index,
             count = count,
@@ -52,8 +52,9 @@ internal fun segmentedListItemColors(): ListItemColors {
     )
 }
 
-// Every state keeps the segment's shape, so a selected or pressed item stays in its group.
-internal fun segmentedListItemShapes(
+// Material gives a pressed or selected item another shape, which would no longer match its neighbours
+// and its focus ring.
+internal fun listItemShapes(
     shape: Shape,
 ): ListItemShapes {
     return ListItemShapes(

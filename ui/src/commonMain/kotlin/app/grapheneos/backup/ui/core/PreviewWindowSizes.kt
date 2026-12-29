@@ -3,6 +3,14 @@ package app.grapheneos.backup.ui.core
 import androidx.compose.ui.tooling.preview.AndroidUiModes.UI_MODE_NIGHT_YES
 import androidx.compose.ui.tooling.preview.AndroidUiModes.UI_MODE_TYPE_NORMAL
 import androidx.compose.ui.tooling.preview.Preview
+import app.grapheneos.backup.ui.navigation.WindowLayout
+import app.grapheneos.backup.ui.navigation.WindowWidthClass
+
+/** The layout of a screen in a [PreviewPhoneWindow]. */
+internal val PreviewPhoneLayout = WindowLayout(
+    widthClass = WindowWidthClass.Compact,
+    short = false,
+)
 
 /** Previews a screen in the windows of a phone and a tablet, each in portrait and in landscape. */
 @Preview(name = "Phone", widthDp = 412, heightDp = 880)

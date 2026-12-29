@@ -42,19 +42,27 @@ internal val appsInventory = CategoryInventory.Apps(
     ),
 )
 
+internal val cameraPath = FolderPath(value = "DCIM/Camera")
+
+internal val screenshotsPath = FolderPath(value = "Pictures/Screenshots")
+
 internal val photosInventory = CategoryInventory.Photos(
     folders = listOf(
         Folder(
-            path = FolderPath(value = "DCIM/Camera"),
+            path = cameraPath,
             itemCount = 6_412,
             sizeBytes = 3_000,
         ),
         Folder(
-            path = FolderPath(value = "Pictures/Screenshots"),
+            path = screenshotsPath,
             itemCount = 2_000,
             sizeBytes = 1_000,
         ),
     ),
+)
+
+internal val onlyCameraInventory = CategoryInventory.Photos(
+    folders = photosInventory.folders.filter { folder -> folder.path == cameraPath },
 )
 
 internal val filesInventory = CategoryInventory.Files(

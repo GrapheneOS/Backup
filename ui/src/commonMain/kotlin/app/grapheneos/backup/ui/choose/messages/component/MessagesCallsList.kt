@@ -1,12 +1,10 @@
 package app.grapheneos.backup.ui.choose.messages.component
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CornerBasedShape
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
@@ -15,9 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -26,14 +21,15 @@ import app.grapheneos.backup.ui.choose.messages.screen.model.MessagesCallsCounts
 import app.grapheneos.backup.ui.choose.messages.screen.model.MessagesCallsUiState
 import app.grapheneos.backup.ui.common.components.CategoryIcon
 import app.grapheneos.backup.ui.common.components.CheckSwitch
+import app.grapheneos.backup.ui.common.components.SegmentedCheckboxRow
 import app.grapheneos.backup.ui.common.components.format.byteSizeOf
 import app.grapheneos.backup.ui.common.components.format.byteSizeText
 import app.grapheneos.backup.ui.common.components.format.englishPluralOf
 import app.grapheneos.backup.ui.common.components.format.formatCount
-import app.grapheneos.backup.ui.common.components.keyboardFocusRing
+import app.grapheneos.backup.ui.common.components.listItemShapes
 import app.grapheneos.backup.ui.common.components.segmentedListItemColors
 import app.grapheneos.backup.ui.common.components.segmentedListItemShape
-import app.grapheneos.backup.ui.common.components.segmentedListItemShapes
+import app.grapheneos.backup.ui.common.components.toggleableListItem
 import app.grapheneos.backup.ui.common.icons.CallLogIcon
 import app.grapheneos.backup.ui.common.icons.SmsIcon
 import app.grapheneos.backup.ui.core.BackupPreviewTheme
@@ -56,7 +52,8 @@ private const val ROW_COUNT = 3
 // fits on one line on a 412dp wide phone.
 private val AttachmentsIndent = 16.dp
 
-private val CheckboxSlotSize = 40.dp
+// Makes the checkbox as wide as the icons of the other rows.
+private val CheckboxIconPadding = 8.dp
 
 internal val PreviewMessagesCallsUiState = MessagesCallsUiState(
     smsChecked = true,
@@ -132,17 +129,15 @@ private fun PartRow(
 ) {
     SegmentedListItem(
         onClick = { onCheckedChange(!checked) },
-        shapes = segmentedListItemShapes(
+        shapes = listItemShapes(
             shape = shape,
         ),
         modifier = modifier
-            .keyboardFocusRing(
+            .toggleableListItem(
+                role = Role.Switch,
+                state = ToggleableState(checked),
                 shape = shape,
-            )
-            .semantics {
-                role = Role.Switch
-                toggleableState = ToggleableState(checked)
-            },
+            ),
         leadingContent = {
             CategoryIcon(
                 icon = icon,
@@ -178,46 +173,19 @@ private fun AttachmentsRow(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    SegmentedListItem(
-        onClick = { onCheckedChange(!checked) },
-        shapes = segmentedListItemShapes(
-            shape = shape,
-        ),
-        modifier = modifier
-            .keyboardFocusRing(
-                shape = shape,
-            )
-            .semantics {
-                role = Role.Checkbox
-                toggleableState = ToggleableState(checked)
-            },
+    SegmentedCheckboxRow(
+        title = stringResource(Res.string.msgs_attachments),
+        supportingText = countLine,
+        checked = checked,
+        shape = shape,
+        onCheckedChange = onCheckedChange,
+        modifier = modifier,
         enabled = enabled,
-        leadingContent = {
-            Box(
-                modifier = Modifier
-                    .padding(start = AttachmentsIndent)
-                    .size(CheckboxSlotSize),
-                contentAlignment = Alignment.Center,
-            ) {
-                Checkbox(
-                    checked = checked,
-                    onCheckedChange = null,
-                    enabled = enabled,
-                )
-            }
-        },
-        supportingContent = {
-            Text(
-                text = countLine,
-            )
-        },
-        verticalAlignment = Alignment.CenterVertically,
-        colors = segmentedListItemColors(),
-    ) {
-        Text(
-            text = stringResource(Res.string.msgs_attachments),
-        )
-    }
+        checkboxPadding = PaddingValues(
+            start = AttachmentsIndent + CheckboxIconPadding,
+            end = CheckboxIconPadding,
+        ),
+    )
 }
 
 @Composable
