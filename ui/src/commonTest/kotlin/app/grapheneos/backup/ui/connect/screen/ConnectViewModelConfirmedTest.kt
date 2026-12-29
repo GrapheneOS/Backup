@@ -16,13 +16,15 @@ internal class ConnectViewModelConfirmedTest {
     fun searchAgain_confirmedPhoneDeclinedAfterTimeout_resumesReading(): TestResult {
         return runViewModelTest { dispatcher ->
             val events = phoneConnectionEvents()
-            val viewModel = createConnectViewModel(dispatcher = dispatcher, events = events)
+            val source = createPhoneConnectionSource(events = events)
+            val viewModel = createConnectViewModel(dispatcher = dispatcher, source = source)
             events.send(PhoneConnectionEvent.Discovery(phones = listOf(firstPhone)))
             declineAfterConfirm(events = events, viewModel = viewModel)
 
             viewModel.onCheckCableClick()
             advanceTimeBy(SEARCH_TIMEOUT)
             runCurrent()
+            source.answerSearchAgain(events = events, phones = listOf(secondPhone))
             viewModel.onSearchAgainClick()
             events.send(PhoneConnectionEvent.PermissionResult(id = secondPhone.id, granted = true))
             runCurrent()

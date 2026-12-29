@@ -146,6 +146,29 @@ internal class ConnectReducerImplTest {
     }
 
     @Test
+    fun onSwitchStarted_requestedPhone_waitsForIt() {
+        val state = reducer.onSwitchStarted(
+            state = firstPhoneConfirmRequest,
+            event = PhoneConnectionEvent.SwitchStarted(id = firstPhone.id),
+        )
+
+        assertEquals(
+            expected = ConnectUiState.Switching(request = firstPhoneConfirmRequest),
+            actual = state,
+        )
+    }
+
+    @Test
+    fun onSwitchStarted_otherPhone_keepsRequest() {
+        val state = reducer.onSwitchStarted(
+            state = firstPhoneConfirmRequest,
+            event = PhoneConnectionEvent.SwitchStarted(id = secondPhone.id),
+        )
+
+        assertEquals(expected = firstPhoneConfirmRequest, actual = state)
+    }
+
+    @Test
     fun onPhoneAccepted_confirmingPhone_reads() {
         val state = reducer.onPhoneAccepted(
             state = ConnectUiState.Confirm(phone = firstPhone),
@@ -203,6 +226,58 @@ internal class ConnectReducerImplTest {
             expected = ConnectUiState.AccessAgain(request = secondPhoneConfirmRequest),
             actual = state,
         )
+    }
+
+    @Test
+    fun onReconnected_switching_asksAccessAgain() {
+        val state = reducer.onReconnected(
+            state = ConnectUiState.Switching(request = firstPhoneConfirmRequest),
+            event = reconnectedAsSecondPhone,
+        )
+
+        assertEquals(
+            expected = ConnectUiState.AccessAgain(request = secondPhoneConfirmRequest),
+            actual = state,
+        )
+    }
+
+    @Test
+    fun onReconnected_switchingWithAccess_waitsForConfirmation() {
+        val state = reducer.onReconnected(
+            state = ConnectUiState.Switching(request = firstPhoneConfirmRequest),
+            event = reconnectedAsAllowedSecondPhone,
+        )
+
+        assertEquals(expected = ConnectUiState.Confirm(phone = secondPhone), actual = state)
+    }
+
+    @Test
+    fun onReconnected_confirmingWithAccess_keepsWaitingForNewPhone() {
+        val state = reducer.onReconnected(
+            state = ConnectUiState.Confirm(phone = firstPhone),
+            event = reconnectedAsAllowedSecondPhone,
+        )
+
+        assertEquals(expected = ConnectUiState.Confirm(phone = secondPhone), actual = state)
+    }
+
+    @Test
+    fun onReconnected_readingWithAccess_keepsReadingFromNewPhone() {
+        val state = reducer.onReconnected(
+            state = ConnectUiState.Reading(phone = firstPhone),
+            event = reconnectedAsAllowedSecondPhone,
+        )
+
+        assertEquals(expected = ConnectUiState.Reading(phone = secondPhone), actual = state)
+    }
+
+    @Test
+    fun onReconnected_otherPhoneSwitching_keepsWaiting() {
+        val switching = ConnectUiState.Switching(request = firstPhoneConfirmRequest)
+
+        val state = reducer.onReconnected(state = switching, event = reconnectedAsThirdPhone)
+
+        assertEquals(expected = switching, actual = state)
     }
 
     @Test

@@ -42,6 +42,7 @@ import app.grapheneos.backup.ui.resources.Res
 import app.grapheneos.backup.ui.resources.connect_again_body_device
 import app.grapheneos.backup.ui.resources.connect_choose_body_one
 import app.grapheneos.backup.ui.resources.connect_choose_body_other
+import app.grapheneos.backup.ui.resources.connect_choose_unnamed
 import app.grapheneos.backup.ui.resources.connect_confirm_note
 import app.grapheneos.backup.ui.resources.connect_confirm_status
 import app.grapheneos.backup.ui.resources.connect_notfound_cable
@@ -99,6 +100,12 @@ internal fun ConnectDetails(
                 )
             }
 
+            is ConnectUiState.Switching -> {
+                WaitingStatus(
+                    label = Res.string.connect_confirm_status,
+                )
+            }
+
             is ConnectUiState.AccessAgain -> {
                 Text(
                     text = stringResource(Res.string.connect_again_body_device),
@@ -113,26 +120,36 @@ internal fun ConnectDetails(
                 )
             }
 
-            is ConnectUiState.Confirm -> {
-                // TODO(design Q3): the note names the confirm button on the other phone, whose label
-                //  differs between Android versions and vendors.
-                ActionNote(
-                    icon = TouchAppIcon,
-                    title = Res.string.connect_confirm_note,
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                )
-                // Indented like the icon inside the note, so the loader lines up with it.
-                WaitingStatus(
-                    label = Res.string.connect_confirm_status,
-                    modifier = Modifier
-                        .padding(start = 20.dp),
-                )
-            }
+            is ConnectUiState.Confirm -> ConfirmDetails()
 
             // The reading step replaces the panes, so it has no details.
             is ConnectUiState.Reading -> Unit
         }
+    }
+}
+
+@Composable
+private fun ConfirmDetails(
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        // TODO(design Q3): the note names the confirm button on the other phone, whose label
+        //  differs between Android versions and vendors.
+        ActionNote(
+            icon = TouchAppIcon,
+            title = Res.string.connect_confirm_note,
+            modifier = Modifier
+                .fillMaxWidth(),
+        )
+        // Indented like the icon inside the note, so the loader lines up with it.
+        WaitingStatus(
+            label = Res.string.connect_confirm_status,
+            modifier = Modifier
+                .padding(start = 20.dp),
+        )
     }
 }
 
@@ -336,7 +353,7 @@ private fun PhoneOption(
         colors = segmentedListItemColors(),
     ) {
         Text(
-            text = phone.name,
+            text = phone.name ?: stringResource(Res.string.connect_choose_unnamed),
         )
     }
 }

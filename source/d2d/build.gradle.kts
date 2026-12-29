@@ -8,9 +8,18 @@ kotlin {
             api(libs.kotlinx.coroutines.core)
         }
 
-        getByName("androidHostTest").dependencies {
+        getByName("androidHostTest") {
+            languageSettings.optIn("kotlinx.coroutines.ExperimentalCoroutinesApi")
+
+            dependencies {
+                implementation(libs.mockk)
+                implementation(libs.robolectric)
+                implementation(libs.turbine)
+            }
+        }
+
+        commonTest.dependencies {
             implementation(libs.kotlinx.coroutines.test)
-            implementation(libs.turbine)
         }
     }
 }

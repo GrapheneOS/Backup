@@ -79,6 +79,9 @@ internal class ConnectViewModel(
 
     override fun onAllowAgainClick() {
         val request = when (val current = _uiState.value) {
+            // Android can close its prompt without an answer, for example when another app covers it
+            // and the user then goes Home.
+            is ConnectUiState.Permission -> current
             is ConnectUiState.AccessAgain -> current.request
             is ConnectUiState.Declined -> current.request
             else -> null
@@ -122,9 +125,12 @@ internal class ConnectViewModel(
     }
 
     override fun onSearchAgainClick() {
-        if (_uiState.value == ConnectUiState.NotFound) {
-            startSearch()
-        }
+        if (_uiState.value != ConnectUiState.NotFound) return
+
+        // The source answers with a discovery, which may also list a phone that is not in
+        // phonesOnCable because it couldn't switch its USB mode.
+        waitForDiscovery()
+        phoneConnectionSource.searchAgain()
     }
 
     private fun waitForDiscovery() {
@@ -147,6 +153,12 @@ internal class ConnectViewModel(
             is PhoneConnectionEvent.PermissionResult -> {
                 _uiState.update { current ->
                     reducer.onPermissionResult(state = current, event = event)
+                }
+            }
+
+            is PhoneConnectionEvent.SwitchStarted -> {
+                _uiState.update { current ->
+                    reducer.onSwitchStarted(state = current, event = event)
                 }
             }
 
@@ -206,7 +218,7 @@ internal class ConnectViewModel(
         )
     }
 
-    // A phone that stayed on the cable sends no new discovery, so the search finds it at once.
+    // A phone that stays on the cable may cause no new discovery, so look in the last one.
     private fun startSearch() {
         searchTimeout?.cancel()
 
@@ -268,6 +280,7 @@ private fun ConnectUiState.acceptsDiscovery(phones: List<SourcePhone>): Boolean 
 
         is ConnectUiState.Choose -> true
         is ConnectUiState.Permission -> !phone.isIn(phones = phones)
+        is ConnectUiState.Switching -> !request.phone.isIn(phones = phones)
         is ConnectUiState.Confirm -> !phone.isIn(phones = phones)
         is ConnectUiState.Reading -> !phone.isIn(phones = phones)
 
@@ -286,6 +299,7 @@ private fun ConnectUiState.isReading(phoneId: PhoneId): Boolean {
         ConnectUiState.NotFound,
         is ConnectUiState.Choose,
         is ConnectUiState.Permission,
+        is ConnectUiState.Switching,
         is ConnectUiState.Declined,
         is ConnectUiState.Confirm,
         is ConnectUiState.AccessAgain,

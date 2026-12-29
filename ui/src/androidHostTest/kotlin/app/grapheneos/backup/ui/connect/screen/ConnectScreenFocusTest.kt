@@ -52,7 +52,7 @@ internal class ConnectScreenFocusTest {
                 screenModel = screenModel,
                 layout = compactLayout,
             )
-            onNodeWithText(secondPhone.name).requestFocus()
+            onNodeWithText(secondPhone.name!!).requestFocus()
 
             uiState.value =
                 choosing.copy(phones = persistentListOf(firstPhone, thirdPhone, secondPhone))
@@ -71,9 +71,9 @@ internal class ConnectScreenFocusTest {
                 screenModel = createConnectScreenModel(initialUiState = choosing),
                 layout = compactLayout,
             )
-            val phone = onNodeWithText(secondPhone.name)
+            val phone = onNodeWithText(secondPhone.name!!)
 
-            onNodeWithText(firstPhone.name).requestFocus()
+            onNodeWithText(firstPhone.name!!).requestFocus()
             val unfocusedPixel = focusRingPixel(node = phone)
 
             phone.requestFocus()
@@ -91,7 +91,7 @@ internal class ConnectScreenFocusTest {
                 screenModel = createConnectScreenModel(initialUiState = choosing),
                 layout = compactLayout,
             )
-            val phone = onNodeWithText(firstPhone.name)
+            val phone = onNodeWithText(firstPhone.name!!)
             val bounds = phone.fetchSemanticsNode().boundsInRoot
             // Inside the next option, under the ring that runs 3.5dp below this one.
             val y = with(density) { floor(bounds.bottom + 3.5.dp.toPx()).toInt() }

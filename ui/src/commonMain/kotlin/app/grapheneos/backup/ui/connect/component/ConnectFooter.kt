@@ -25,6 +25,7 @@ import app.grapheneos.backup.ui.connect.screen.model.TransferStage
 import app.grapheneos.backup.ui.core.BackupPreviewTheme
 import app.grapheneos.backup.ui.resources.Res
 import app.grapheneos.backup.ui.resources.action_continue
+import app.grapheneos.backup.ui.resources.connect_action_allow
 import app.grapheneos.backup.ui.resources.connect_action_allow_again
 import app.grapheneos.backup.ui.resources.connect_action_search_again
 import app.grapheneos.backup.ui.resources.connect_status_searching
@@ -64,62 +65,97 @@ internal fun ConnectFooter(
         horizontalArrangement = Arrangement.End,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val actionModifier = Modifier.actionWidth(rowScope = this, stretch = stretchActions)
-        val actionHeight = primaryActionHeight(small = smallActions)
+        FooterActions(
+            state = state,
+            stretchActions = stretchActions,
+            smallActions = smallActions,
+            declinedTextActions = declinedTextActions,
+            onCloseClick = onCloseClick,
+            onContinueClick = onContinueClick,
+            onSearchAgainClick = onSearchAgainClick,
+            onCheckCableClick = onCheckCableClick,
+            onAllowAgainClick = onAllowAgainClick,
+        )
+    }
+}
 
-        when (state) {
-            ConnectUiState.Searching -> {
-                SearchingStatus(
-                    modifier = Modifier
-                        .weight(1f),
-                )
-            }
+@Composable
+private fun RowScope.FooterActions(
+    state: ConnectUiState,
+    stretchActions: Boolean,
+    smallActions: Boolean,
+    declinedTextActions: Boolean,
+    onCloseClick: () -> Unit,
+    onContinueClick: () -> Unit,
+    onSearchAgainClick: () -> Unit,
+    onCheckCableClick: () -> Unit,
+    onAllowAgainClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val actionModifier = modifier.actionWidth(rowScope = this, stretch = stretchActions)
+    val actionHeight = primaryActionHeight(small = smallActions)
 
-            ConnectUiState.NotFound -> {
-                PrimaryAction(
-                    label = Res.string.connect_action_search_again,
-                    onClick = onSearchAgainClick,
-                    modifier = actionModifier,
-                    height = actionHeight,
-                    icon = RefreshIcon,
-                )
-            }
-
-            is ConnectUiState.Choose -> {
-                PrimaryAction(
-                    label = Res.string.action_continue,
-                    onClick = onContinueClick,
-                    modifier = actionModifier,
-                    height = actionHeight,
-                )
-            }
-
-            is ConnectUiState.AccessAgain -> {
-                PrimaryAction(
-                    label = Res.string.connect_action_allow_again,
-                    onClick = onAllowAgainClick,
-                    modifier = actionModifier,
-                    height = actionHeight,
-                )
-            }
-
-            is ConnectUiState.Declined -> {
-                DeclinedActions(
-                    actionHeight = actionHeight,
-                    textActions = declinedTextActions,
-                    onCloseClick = onCloseClick,
-                    onCheckCableClick = onCheckCableClick,
-                    onAllowAgainClick = onAllowAgainClick,
-                    modifier = Modifier
-                        .weight(1f),
-                )
-            }
-
-            is ConnectUiState.Permission,
-            is ConnectUiState.Confirm,
-            is ConnectUiState.Reading,
-            -> Unit
+    when (state) {
+        ConnectUiState.Searching -> {
+            SearchingStatus(
+                modifier = modifier
+                    .weight(1f),
+            )
         }
+
+        ConnectUiState.NotFound -> {
+            PrimaryAction(
+                label = Res.string.connect_action_search_again,
+                onClick = onSearchAgainClick,
+                modifier = actionModifier,
+                height = actionHeight,
+                icon = RefreshIcon,
+            )
+        }
+
+        is ConnectUiState.Choose -> {
+            PrimaryAction(
+                label = Res.string.action_continue,
+                onClick = onContinueClick,
+                modifier = actionModifier,
+                height = actionHeight,
+            )
+        }
+
+        is ConnectUiState.Permission -> {
+            PrimaryAction(
+                label = Res.string.connect_action_allow,
+                onClick = onAllowAgainClick,
+                modifier = actionModifier,
+                height = actionHeight,
+            )
+        }
+
+        is ConnectUiState.AccessAgain -> {
+            PrimaryAction(
+                label = Res.string.connect_action_allow_again,
+                onClick = onAllowAgainClick,
+                modifier = actionModifier,
+                height = actionHeight,
+            )
+        }
+
+        is ConnectUiState.Declined -> {
+            DeclinedActions(
+                actionHeight = actionHeight,
+                textActions = declinedTextActions,
+                onCloseClick = onCloseClick,
+                onCheckCableClick = onCheckCableClick,
+                onAllowAgainClick = onAllowAgainClick,
+                modifier = modifier
+                    .weight(1f),
+            )
+        }
+
+        is ConnectUiState.Switching,
+        is ConnectUiState.Confirm,
+        is ConnectUiState.Reading,
+        -> Unit
     }
 }
 
@@ -187,7 +223,7 @@ private fun primaryActionHeight(small: Boolean): Dp {
 
 private fun ConnectUiState.footerPadding(contentPadding: PaddingValues): PaddingValues {
     return when (this) {
-        is ConnectUiState.Permission,
+        is ConnectUiState.Switching,
         is ConnectUiState.Confirm,
         is ConnectUiState.Reading,
         -> NoPadding
@@ -195,6 +231,7 @@ private fun ConnectUiState.footerPadding(contentPadding: PaddingValues): Padding
         ConnectUiState.Searching,
         ConnectUiState.NotFound,
         is ConnectUiState.Choose,
+        is ConnectUiState.Permission,
         is ConnectUiState.Declined,
         is ConnectUiState.AccessAgain,
         -> contentPadding
