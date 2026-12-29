@@ -9,6 +9,8 @@ import android.hardware.usb.UsbConstants
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbInterface
 import android.hardware.usb.UsbManager
+import android.util.Log
+import app.grapheneos.backup.source.d2d.data.model.AccessoryModeException
 import app.grapheneos.backup.source.d2d.data.model.AttachedUsbDevice
 import app.grapheneos.backup.source.d2d.data.model.PhoneDisconnectedException
 import app.grapheneos.backup.source.d2d.data.model.UsbDeviceId
@@ -24,6 +26,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.withContext
 
+private const val TAG = "UsbDeviceSource"
+
 private const val AUDIO_STREAMING_SUBCLASS = 2
 
 public interface UsbDeviceSource {
@@ -38,6 +42,16 @@ public interface UsbDeviceSource {
      * @throws PhoneDisconnectedException when the device is gone by the time the prompt closes.
      */
     public suspend fun requestAccess(id: UsbDeviceId): Boolean
+
+    /**
+     * Asks a phone to switch to accessory mode, in which Android phones talk to an app on the other
+     * end of the cable. The app must already have access to it. A phone that agrees leaves the cable
+     * and comes back as another device, with a new id and the vendor and product ids of the mode.
+     *
+     * @throws AccessoryModeException when the device is gone, when Android can't open it, or when it
+     * refuses, leaves or stops answering while it is asked.
+     */
+    public suspend fun startAccessoryMode(id: UsbDeviceId)
 }
 
 public class UsbDeviceSourceImpl(
@@ -84,6 +98,16 @@ public class UsbDeviceSourceImpl(
         }
     }
 
+    override suspend fun startAccessoryMode(id: UsbDeviceId) {
+        withContext(ioDispatcher) {
+            val device = usbManager.deviceList[id.path]
+
+            if (device == null || !openAndRequestAccessoryMode(device = device)) {
+                throw AccessoryModeException()
+            }
+        }
+    }
+
     // The map that Android returns has no order, and a list on the screen must not jump around.
     private fun readDevices(departureCounts: Map<String, Int>): List<AttachedUsbDevice> {
         return usbManager.deviceList.values
@@ -93,6 +117,21 @@ public class UsbDeviceSourceImpl(
                 )
             }
             .sortedBy { device -> device.id.value }
+    }
+
+    private fun openAndRequestAccessoryMode(device: UsbDevice): Boolean {
+        val connection = usbManager.openDevice(device)
+
+        if (connection == null) {
+            Log.w(TAG, "Android can't open the device")
+            return false
+        }
+
+        return try {
+            connection.requestAccessoryMode()
+        } finally {
+            connection.close()
+        }
     }
 
     private suspend fun askUser(device: UsbDevice, id: UsbDeviceId): Boolean {
