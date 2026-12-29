@@ -30,6 +30,11 @@ internal interface ConnectReducer {
         event: PhoneConnectionEvent.PermissionResult,
     ): ConnectUiState
 
+    fun onSwitchStarted(
+        state: ConnectUiState,
+        event: PhoneConnectionEvent.SwitchStarted,
+    ): ConnectUiState
+
     fun onPhoneAccepted(
         state: ConnectUiState,
         event: PhoneConnectionEvent.PhoneAccepted,
@@ -68,6 +73,7 @@ internal class ConnectReducerImpl : ConnectReducer {
             ConnectUiState.Searching,
             ConnectUiState.NotFound,
             is ConnectUiState.Permission,
+            is ConnectUiState.Switching,
             is ConnectUiState.Confirm,
             is ConnectUiState.Reading,
             is ConnectUiState.AccessAgain,
@@ -99,6 +105,16 @@ internal class ConnectReducerImpl : ConnectReducer {
     ): ConnectUiState {
         return when (state) {
             is ConnectUiState.Permission -> state.withResult(id = event.id, granted = event.granted)
+            else -> state
+        }
+    }
+
+    override fun onSwitchStarted(
+        state: ConnectUiState,
+        event: PhoneConnectionEvent.SwitchStarted,
+    ): ConnectUiState {
+        return when (state) {
+            is ConnectUiState.Permission -> state.withSwitchStarted(id = event.id)
             else -> state
         }
     }
@@ -139,8 +155,16 @@ internal class ConnectReducerImpl : ConnectReducer {
                 state.copy(request = state.request.copy(phone = swap(state.request.phone)))
             }
 
+            is ConnectUiState.Switching -> {
+                state.withPhoneBack(
+                    phone = state.request.phone,
+                    next = state.request.next,
+                    event = event,
+                )
+            }
+
             is ConnectUiState.Confirm -> {
-                state.toAccessAgain(
+                state.withPhoneBack(
                     phone = state.phone,
                     next = TransferStage.Confirm,
                     event = event,
@@ -148,7 +172,7 @@ internal class ConnectReducerImpl : ConnectReducer {
             }
 
             is ConnectUiState.Reading -> {
-                state.toAccessAgain(
+                state.withPhoneBack(
                     phone = state.phone,
                     next = TransferStage.Reading,
                     event = event,
@@ -178,6 +202,13 @@ private fun ConnectUiState.Permission.withResult(id: PhoneId, granted: Boolean):
     }
 }
 
+private fun ConnectUiState.Permission.withSwitchStarted(id: PhoneId): ConnectUiState {
+    return when (phone.id) {
+        id -> ConnectUiState.Switching(request = this)
+        else -> this
+    }
+}
+
 private fun ConnectUiState.Confirm.withPhoneAccepted(id: PhoneId): ConnectUiState {
     return when (phone.id) {
         id -> ConnectUiState.Reading(phone = phone)
@@ -185,18 +216,16 @@ private fun ConnectUiState.Confirm.withPhoneAccepted(id: PhoneId): ConnectUiStat
     }
 }
 
-private fun ConnectUiState.toAccessAgain(
+private fun ConnectUiState.withPhoneBack(
     phone: SourcePhone,
     next: TransferStage,
     event: PhoneConnectionEvent.Reconnected,
 ): ConnectUiState {
-    return when (phone.id) {
-        event.previousId -> {
-            ConnectUiState.AccessAgain(
-                request = ConnectUiState.Permission(phone = event.phone, next = next),
-            )
-        }
+    val request = ConnectUiState.Permission(phone = event.phone, next = next)
 
-        else -> this
+    return when {
+        phone.id != event.previousId -> this
+        event.hasAccess -> request.withResult(id = event.phone.id, granted = true)
+        else -> ConnectUiState.AccessAgain(request = request)
     }
 }

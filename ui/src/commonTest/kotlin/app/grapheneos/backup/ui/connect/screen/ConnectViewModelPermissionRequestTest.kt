@@ -120,7 +120,7 @@ internal class ConnectViewModelPermissionRequestTest {
     }
 
     @Test
-    fun onAllowAgainClick_waitingForAnswer_asksNoPhoneAgain(): TestResult {
+    fun onAllowAgainClick_promptClosedWithoutAnswer_asksPhoneForPermissionAgain(): TestResult {
         return runViewModelTest { dispatcher ->
             val events = phoneConnectionEvents()
             val source = createPhoneConnectionSource(events = events)
@@ -130,7 +130,7 @@ internal class ConnectViewModelPermissionRequestTest {
             runCurrent()
             viewModel.onAllowAgainClick()
 
-            verify(VerifyMode.exactly(1)) { source.requestPermission(phoneId = firstPhone.id) }
+            verify(VerifyMode.exactly(2)) { source.requestPermission(phoneId = firstPhone.id) }
         }
     }
 

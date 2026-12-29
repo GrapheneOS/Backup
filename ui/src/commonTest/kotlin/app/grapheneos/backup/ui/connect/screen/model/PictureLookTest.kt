@@ -18,6 +18,11 @@ internal class PictureLookTest {
     }
 
     @Test
+    fun pictureLook_switching_showsPicture() {
+        assertNotNull(actual = ConnectUiState.Switching(request = permission).pictureLook())
+    }
+
+    @Test
     fun pictureLook_choose_showsNoPicture() {
         val state = ConnectUiState.Choose(
             phones = persistentListOf(firstPhone),

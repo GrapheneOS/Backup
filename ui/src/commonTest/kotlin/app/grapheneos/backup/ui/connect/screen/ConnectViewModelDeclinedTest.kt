@@ -192,7 +192,8 @@ internal class ConnectViewModelDeclinedTest {
     fun onSearchAgainClick_checkCableTimedOut_requestsPermissionForPhoneOnCable(): TestResult {
         return runViewModelTest { dispatcher ->
             val events = phoneConnectionEvents()
-            val viewModel = createConnectViewModel(dispatcher = dispatcher, events = events)
+            val source = createPhoneConnectionSource(events = events)
+            val viewModel = createConnectViewModel(dispatcher = dispatcher, source = source)
 
             events.send(PhoneConnectionEvent.Discovery(phones = listOf(firstPhone)))
             events.send(PhoneConnectionEvent.PermissionResult(id = firstPhone.id, granted = false))
@@ -200,7 +201,9 @@ internal class ConnectViewModelDeclinedTest {
             viewModel.onCheckCableClick()
             advanceTimeBy(SEARCH_TIMEOUT)
             runCurrent()
+            source.answerSearchAgain(events = events, phones = listOf(firstPhone))
             viewModel.onSearchAgainClick()
+            runCurrent()
 
             assertEquals(expected = firstPhoneConfirmRequest, actual = viewModel.uiState.value)
         }

@@ -56,6 +56,7 @@ internal class ConnectViewModelReconnectTest {
             val reconnected = PhoneConnectionEvent.Reconnected(
                 previousId = thirdPhone.id,
                 phone = secondPhone,
+                hasAccess = false,
             )
 
             events.send(PhoneConnectionEvent.Discovery(phones = listOf(firstPhone)))

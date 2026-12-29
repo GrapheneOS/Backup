@@ -34,6 +34,7 @@
     <string name="connect_choose_title">Which one is the other phone?</string>
     <string name="connect_choose_body_one">%1$d device found. Pick the one to copy from.</string>
     <string name="connect_choose_body_other">%1$d devices found. Pick the one to copy from.</string>
+    <string name="connect_choose_unnamed">Unknown device</string>
     <string name="connect_notfound_title">Phone not found</string>
     <string name="connect_notfound_cable">Does the cable carry data?</string>
     <string name="connect_notfound_cable_sub">Charge-only cables won’t work</string>
@@ -42,6 +43,7 @@
     <string name="connect_action_search_again">Search again</string>
     <string name="connect_permission_title">Allow access to the phone</string>
     <string name="connect_permission_body">Android asks whether this app may use the connected phone.</string>
+    <string name="connect_action_allow">Allow access</string>
     <string name="connect_confirm_title">Confirm on the other phone</string>
     <string name="connect_confirm_note">On the other phone, tap Copy</string>
     <string name="connect_confirm_status">Waiting for the other phone…</string>
@@ -53,6 +55,7 @@
     <string name="connect_picture_searching">The other phone needs to be connected and unlocked</string>
     <string name="connect_picture_notfound">The other phone isn’t detected on the cable</string>
     <string name="connect_picture_permission">This device needs your permission</string>
+    <string name="connect_picture_switching">The other phone is switching to transfer mode</string>
     <string name="connect_picture_confirm">The other phone needs confirmation</string>
 
     <!-- Choose data -->

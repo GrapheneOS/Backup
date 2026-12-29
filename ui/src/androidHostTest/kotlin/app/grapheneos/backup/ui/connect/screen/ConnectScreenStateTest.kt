@@ -8,6 +8,7 @@ import app.grapheneos.backup.ui.resources.Res
 import app.grapheneos.backup.ui.resources.connect_again_body_device
 import app.grapheneos.backup.ui.resources.connect_again_title
 import app.grapheneos.backup.ui.resources.connect_choose_body_other
+import app.grapheneos.backup.ui.resources.connect_choose_unnamed
 import app.grapheneos.backup.ui.resources.connect_confirm_status
 import app.grapheneos.backup.ui.resources.connect_notfound_cable
 import app.grapheneos.backup.ui.resources.connect_notfound_cable_sub
@@ -20,6 +21,7 @@ import app.grapheneos.backup.ui.resources.connect_step_cable_device
 import app.grapheneos.backup.ui.resources.connect_step_unlock_device
 import app.grapheneos.backup.ui.resources.p_access_body
 import kotlin.test.Test
+import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.getString
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -38,6 +40,20 @@ internal class ConnectScreenStateTest {
 
             onNodeWithText(getString(Res.string.connect_choose_body_other, phoneCount))
                 .assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun phoneOption_phoneWithoutName_saysUnknownDevice() {
+        runComposeUiTest {
+            val unnamedPhone = secondPhone.copy(name = null)
+            val screenModel = createConnectScreenModel(
+                initialUiState = choosing.copy(phones = persistentListOf(firstPhone, unnamedPhone)),
+            )
+
+            setConnectScreen(screenModel = screenModel)
+
+            onNodeWithText(getString(Res.string.connect_choose_unnamed)).assertIsDisplayed()
         }
     }
 

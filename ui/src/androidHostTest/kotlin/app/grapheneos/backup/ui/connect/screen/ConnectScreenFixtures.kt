@@ -18,6 +18,7 @@ internal val choosing = ConnectUiState.Choose(
     selected = firstPhone,
 )
 
+internal val switching = ConnectUiState.Switching(request = firstPhoneConfirmRequest)
 internal val declined = ConnectUiState.Declined(request = firstPhoneConfirmRequest)
 internal val accessAgain = ConnectUiState.AccessAgain(request = firstPhoneConfirmRequest)
 

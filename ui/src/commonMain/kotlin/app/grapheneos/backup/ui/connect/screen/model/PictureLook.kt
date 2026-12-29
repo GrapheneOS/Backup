@@ -6,6 +6,7 @@ import app.grapheneos.backup.ui.resources.connect_picture_confirm
 import app.grapheneos.backup.ui.resources.connect_picture_notfound
 import app.grapheneos.backup.ui.resources.connect_picture_permission
 import app.grapheneos.backup.ui.resources.connect_picture_searching
+import app.grapheneos.backup.ui.resources.connect_picture_switching
 import org.jetbrains.compose.resources.StringResource
 
 @Immutable
@@ -40,6 +41,10 @@ private val PermissionLook = SearchingLook.copy(
     description = Res.string.connect_picture_permission,
 )
 
+private val SwitchingLook = PermissionLook.copy(
+    description = Res.string.connect_picture_switching,
+)
+
 private val ConfirmLook = SearchingLook.copy(
     searching = false,
     confirm = true,
@@ -54,6 +59,8 @@ internal fun ConnectUiState.pictureLook(): PictureLook? {
         is ConnectUiState.Permission,
         is ConnectUiState.AccessAgain,
         -> PermissionLook
+
+        is ConnectUiState.Switching -> SwitchingLook
 
         is ConnectUiState.Confirm -> ConfirmLook
 
