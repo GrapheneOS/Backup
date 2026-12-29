@@ -1,8 +1,8 @@
 package app.grapheneos.backup.ui.choose.messages.screen
 
 import androidx.compose.ui.test.ComposeUiTest
+import app.grapheneos.backup.ui.choose.category.screen.model.CategoryEffect
 import app.grapheneos.backup.ui.choose.messages.screen.model.MessagesCallsCounts
-import app.grapheneos.backup.ui.choose.messages.screen.model.MessagesCallsEffect
 import app.grapheneos.backup.ui.choose.messages.screen.model.MessagesCallsUiState
 import app.grapheneos.backup.ui.core.DeviceTheme
 import app.grapheneos.backup.ui.navigation.WindowLayout
@@ -25,7 +25,7 @@ internal val smsOff = everyPartCounted.copy(smsChecked = false)
 
 internal fun createMessagesCallsScreenModel(
     initialUiState: MessagesCallsUiState,
-    effects: Flow<MessagesCallsEffect> = emptyFlow(),
+    effects: Flow<CategoryEffect> = emptyFlow(),
 ): MessagesCallsScreenModel {
     val screenModel = mockk<MessagesCallsScreenModel>(relaxed = true)
 

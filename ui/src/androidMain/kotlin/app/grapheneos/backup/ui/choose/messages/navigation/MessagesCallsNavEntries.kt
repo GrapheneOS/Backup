@@ -2,10 +2,9 @@ package app.grapheneos.backup.ui.choose.messages.navigation
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import app.grapheneos.backup.ui.choose.category.navigation.reconnect
 import app.grapheneos.backup.ui.choose.messages.screen.MessagesCallsScreen
 import app.grapheneos.backup.ui.choose.messages.screen.MessagesCallsViewModel
-import app.grapheneos.backup.ui.choose.navigation.ChooseDataNavKey
-import app.grapheneos.backup.ui.connect.navigation.newConnectPhoneNavKey
 import app.grapheneos.backup.ui.navigation.LocalNavigator
 import app.grapheneos.backup.ui.navigation.currentWindowLayout
 import org.koin.compose.viewmodel.koinViewModel
@@ -24,11 +23,9 @@ internal fun EntryProviderScope<NavKey>.messagesCallsEntries() {
                 navigator.close(from = key)
             },
             onPhoneDisconnect = {
-                // Choose belongs to the lost connection too, so Connect replaces both.
-                navigator.replaceDownTo(
+                navigator.reconnect(
                     from = key,
-                    bottom = ChooseDataNavKey(connectionId = key.connectionId),
-                    destination = newConnectPhoneNavKey(),
+                    connectionId = key.connectionId,
                 )
             },
             // Choose shows the failure and offers to read the other phone again.

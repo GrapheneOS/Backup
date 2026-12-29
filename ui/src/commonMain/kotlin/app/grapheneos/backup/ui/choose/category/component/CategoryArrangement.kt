@@ -1,4 +1,4 @@
-package app.grapheneos.backup.ui.choose.messages.screen
+package app.grapheneos.backup.ui.choose.category.component
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Immutable
@@ -11,22 +11,22 @@ import app.grapheneos.backup.ui.navigation.WindowLayout
 private val ListTopPadding = 8.dp
 
 @Immutable
-internal data class MessagesCallsArrangement(
+internal data class CategoryArrangement(
     val contentPadding: PaddingValues,
     val itemSpacing: Dp,
 )
 
 // The width changes nothing yet: wide windows open the category full screen until they get the
 // list-detail layout.
-internal fun messagesCallsArrangementOf(layout: WindowLayout): MessagesCallsArrangement {
+internal fun categoryArrangementOf(layout: WindowLayout): CategoryArrangement {
     return when (layout.short) {
         true -> shortArrangement()
         false -> tallArrangement()
     }
 }
 
-private fun tallArrangement(): MessagesCallsArrangement {
-    return MessagesCallsArrangement(
+private fun tallArrangement(): CategoryArrangement {
+    return CategoryArrangement(
         contentPadding = PaddingValues(
             start = 24.dp,
             top = ListTopPadding,
@@ -37,8 +37,8 @@ private fun tallArrangement(): MessagesCallsArrangement {
     )
 }
 
-private fun shortArrangement(): MessagesCallsArrangement {
-    return MessagesCallsArrangement(
+private fun shortArrangement(): CategoryArrangement {
+    return CategoryArrangement(
         contentPadding = PaddingValues(
             start = 24.dp,
             top = ListTopPadding,

@@ -29,6 +29,7 @@ import app.grapheneos.backup.ui.common.components.ActionNote
 import app.grapheneos.backup.ui.common.components.WaitingStatus
 import app.grapheneos.backup.ui.common.components.format.englishPluralOf
 import app.grapheneos.backup.ui.common.components.keyboardFocusRing
+import app.grapheneos.backup.ui.common.components.listItemShapes
 import app.grapheneos.backup.ui.common.components.segmentedListItemColors
 import app.grapheneos.backup.ui.common.components.segmentedListItemShape
 import app.grapheneos.backup.ui.common.components.segmentedListItemShapes
@@ -305,7 +306,7 @@ private fun PhoneOption(
     SegmentedListItem(
         selected = selected,
         onClick = onClick,
-        shapes = segmentedListItemShapes(
+        shapes = listItemShapes(
             shape = shape,
         ),
         modifier = modifier

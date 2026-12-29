@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.grapheneos.backup.ui.core.BackupPreviewTheme
 import app.grapheneos.backup.ui.core.PreviewPhoneLandscapeWindow
+import app.grapheneos.backup.ui.core.PreviewPhoneLayout
 import app.grapheneos.backup.ui.core.PreviewPhoneWindow
 import app.grapheneos.backup.ui.core.PreviewTabletLandscapeWindow
 import app.grapheneos.backup.ui.navigation.WindowLayout
@@ -266,10 +267,7 @@ private fun Modifier.heightWithin(
 @Composable
 private fun IllustratedPanesPreview() {
     PreviewIllustratedPanes(
-        layout = WindowLayout(
-            widthClass = WindowWidthClass.Compact,
-            short = false,
-        ),
+        layout = PreviewPhoneLayout,
     )
 }
 

@@ -17,6 +17,7 @@
     <string name="label_size_terabytes">%1$s TB</string>
     <string name="cd_state_on">On</string>
     <string name="cd_state_off">Off</string>
+    <string name="cd_state_partial">%1$s of %2$s selected, partially checked</string>
 
     <!-- Start -->
     <string name="start_title_device">Where is your data now?</string>
@@ -69,6 +70,8 @@
     <string name="choose_count_calls_other">%1$s calls</string>
     <string name="choose_count_apps">%1$s · %2$s with data</string>
     <string name="choose_count_photos">%1$s · %2$s</string>
+    <!-- With only one folder the choice is never partial, so this needs no singular. -->
+    <string name="choose_count_folders_partial">%1$s of %2$s folders · %3$s</string>
     <string name="choose_count_settings_one">Supported: %1$s group</string>
     <string name="choose_count_settings_other">Supported: %1$s groups</string>
     <!-- With only one supported group the choice is never partial, so this needs no singular. -->
@@ -91,6 +94,26 @@
     <string name="msgs_attachments_meta">%1$s · photos and videos from MMS</string>
     <string name="msgs_calls">Call history</string>
     <string name="msgs_whole_note">You can’t pick individual chats, numbers or calls.</string>
+
+    <!-- Photos & videos, Files & documents -->
+    <string name="detail_selected_folders_other">%1$s of %2$s folders · %3$s</string>
+    <string name="select_all">Select all %1$s</string>
+    <string name="media_folder_meta_one">%1$s item · %2$s</string>
+    <string name="media_folder_meta_other">%1$s items · %2$s</string>
+    <string name="files_folder_meta_one">%1$s file · %2$s</string>
+    <string name="files_folder_meta_other">%1$s files · %2$s</string>
+    <string name="photos_root_row">Not in a folder</string>
+    <string name="files_root_row">Files not in a folder</string>
+    <string name="folders_note">You can’t pick individual files. Folder names stay the same.</string>
+
+    <!-- Settings -->
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_appearance_body">Dark theme, accent color</string>
+    <string name="settings_text_size">Text and display size</string>
+    <string name="settings_text_size_body">Font and display scale</string>
+    <string name="settings_nothing_supported">The other phone has no settings that can be copied.</string>
+    <string name="settings_security_title">Security stays as is</string>
+    <string name="settings_security_body">App permissions and GrapheneOS security settings on this device don’t change.</string>
 
     <!-- Problems: device -->
     <string name="p_access_title">No access to the other phone</string>

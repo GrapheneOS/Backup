@@ -28,6 +28,7 @@ import app.grapheneos.backup.ui.connect.screen.model.ConnectUiState
 import app.grapheneos.backup.ui.connect.screen.model.TransferStage
 import app.grapheneos.backup.ui.connect.screen.model.pictureLook
 import app.grapheneos.backup.ui.core.BackupPreviewTheme
+import app.grapheneos.backup.ui.core.PreviewPhoneLayout
 import app.grapheneos.backup.ui.core.PreviewPhoneWindow
 import app.grapheneos.backup.ui.navigation.WindowLayout
 import app.grapheneos.backup.ui.navigation.WindowWidthClass
@@ -61,11 +62,6 @@ private val PreviewPhones = persistentListOf(
         name = "Galaxy A54",
         detail = "Android 14 · USB",
     ),
-)
-
-private val PreviewLayout = WindowLayout(
-    widthClass = WindowWidthClass.Compact,
-    short = false,
 )
 
 private val PreviewPermission = ConnectUiState.Permission(
@@ -348,7 +344,7 @@ private fun PreviewConnectContent(
     ) {
         ConnectContent(
             state = state,
-            layout = PreviewLayout,
+            layout = PreviewPhoneLayout,
             onCloseClick = {},
             onPhoneClick = {},
             onContinueClick = {},
