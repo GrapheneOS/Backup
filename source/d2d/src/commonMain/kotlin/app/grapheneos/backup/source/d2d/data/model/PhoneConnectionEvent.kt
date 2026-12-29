@@ -6,7 +6,7 @@ public sealed interface PhoneConnectionEvent {
         val phones: List<SourcePhone>,
     ) : PhoneConnectionEvent
 
-    /** The answer to the latest `requestPermission` for [id], never to one before [id] left. */
+    /** The answer to the latest `requestPermission` for [id]. */
     public data class PermissionResult(
         val id: PhoneId,
         val granted: Boolean,
@@ -20,7 +20,8 @@ public sealed interface PhoneConnectionEvent {
     /**
      * The phone with [previousId] came back as [phone], with a new id, after the link switched its
      * USB mode. Until this event, every [Discovery] still lists [previousId] and none lists [phone].
-     * A phone the user unplugs and plugs in again sends no such event, only two [Discovery] events.
+     * A phone the user unplugs and plugs in again sends no such event, but a [Discovery] that lists
+     * it with a new id.
      */
     public data class Reconnected(
         val previousId: PhoneId,

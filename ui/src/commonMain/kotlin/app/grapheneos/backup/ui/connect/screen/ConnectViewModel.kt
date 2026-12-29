@@ -79,6 +79,9 @@ internal class ConnectViewModel(
 
     override fun onAllowAgainClick() {
         val request = when (val current = _uiState.value) {
+            // Android can close its prompt without an answer, for example when another app covers it
+            // and the user then goes Home.
+            is ConnectUiState.Permission -> current
             is ConnectUiState.AccessAgain -> current.request
             is ConnectUiState.Declined -> current.request
             else -> null

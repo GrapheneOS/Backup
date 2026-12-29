@@ -2,11 +2,14 @@ package app.grapheneos.backup.ui.di
 
 import android.app.usage.StorageStatsManager
 import android.content.Context
+import android.hardware.usb.UsbManager
 import android.os.storage.StorageManager
 import app.grapheneos.backup.source.d2d.data.InventorySource
 import app.grapheneos.backup.source.d2d.data.InventorySourceImpl
 import app.grapheneos.backup.source.d2d.data.PhoneConnectionSource
 import app.grapheneos.backup.source.d2d.data.PhoneConnectionSourceImpl
+import app.grapheneos.backup.source.d2d.data.UsbDeviceSource
+import app.grapheneos.backup.source.d2d.data.UsbDeviceSourceImpl
 import app.grapheneos.backup.ui.choose.data.FreeSpaceSource
 import app.grapheneos.backup.ui.choose.data.FreeSpaceSourceImpl
 import app.grapheneos.backup.ui.choose.data.SelectionRepository
@@ -25,7 +28,17 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 public val deviceUiModule: Module = module {
-    single<PhoneConnectionSource> { PhoneConnectionSourceImpl() }
+    single<UsbDeviceSource> {
+        val context = get<Context>()
+
+        UsbDeviceSourceImpl(
+            context = context,
+            usbManager = context.getSystemService(UsbManager::class.java),
+            ioDispatcher = get(qualifier = IoDispatcher),
+        )
+    }
+
+    single<PhoneConnectionSource> { PhoneConnectionSourceImpl(usbDeviceSource = get()) }
 
     factory<ConnectReducer> { ConnectReducerImpl() }
 
