@@ -92,6 +92,15 @@
     <string name="msgs_calls">Call history</string>
     <string name="msgs_whole_note">You can’t pick individual chats, numbers or calls.</string>
 
+    <!-- Settings -->
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_appearance_body">Dark theme, accent color</string>
+    <string name="settings_text_size">Text and display size</string>
+    <string name="settings_text_size_body">Font and display scale</string>
+    <string name="settings_nothing_supported">The other phone has no settings that can be copied.</string>
+    <string name="settings_security_title">Security stays as is</string>
+    <string name="settings_security_body">App permissions and GrapheneOS security settings on this device don’t change.</string>
+
     <!-- Problems: device -->
     <string name="p_access_title">No access to the other phone</string>
     <string name="p_access_body">Access was declined in Android’s prompt. The transfer can’t continue without it.</string>

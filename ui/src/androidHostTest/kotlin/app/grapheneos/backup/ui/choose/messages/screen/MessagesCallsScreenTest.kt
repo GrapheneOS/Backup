@@ -8,7 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
-import app.grapheneos.backup.ui.choose.messages.screen.model.MessagesCallsEffect
+import app.grapheneos.backup.ui.choose.category.screen.model.CategoryEffect
 import app.grapheneos.backup.ui.navigation.shortExpandedLayout
 import app.grapheneos.backup.ui.resources.Res
 import app.grapheneos.backup.ui.resources.cat_messages_calls
@@ -88,7 +88,7 @@ internal class MessagesCallsScreenTest {
         runComposeUiTest {
             val screenModel = createMessagesCallsScreenModel(
                 initialUiState = everyPartChecked,
-                effects = flowOf(MessagesCallsEffect.PhoneDisconnected),
+                effects = flowOf(CategoryEffect.PhoneDisconnected),
             )
             var disconnected = false
 
@@ -108,7 +108,7 @@ internal class MessagesCallsScreenTest {
         runComposeUiTest {
             val screenModel = createMessagesCallsScreenModel(
                 initialUiState = everyPartChecked,
-                effects = flowOf(MessagesCallsEffect.InventoryFailed),
+                effects = flowOf(CategoryEffect.InventoryFailed),
             )
             var failed = false
 
