@@ -24,6 +24,12 @@ internal sealed interface ConnectUiState {
         val next: TransferStage,
     ) : ConnectUiState
 
+    /** The phone is allowed and leaves the cable for a moment to switch its USB mode. */
+    @Immutable
+    data class Switching(
+        val request: Permission,
+    ) : ConnectUiState
+
     @Immutable
     data class Declined(
         val request: Permission,

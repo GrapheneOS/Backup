@@ -1,6 +1,5 @@
 package app.grapheneos.backup.source.d2d.data
 
-import app.grapheneos.backup.source.d2d.data.model.AttachedUsbDevice
 import app.grapheneos.backup.source.d2d.data.model.PhoneConnectionEvent
 import app.grapheneos.backup.source.d2d.data.model.PhoneDisconnectedException
 import app.grapheneos.backup.source.d2d.data.model.PhoneId
@@ -9,17 +8,16 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.channels.SendChannel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.dropWhile
-import kotlinx.coroutines.flow.emitAll
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 
-/** Can't start the copy on the phone yet, so nothing follows a granted permission. */
+/**
+ * Can't ask the phone to confirm the copy yet, so nothing follows once the app has access to a
+ * phone in accessory mode, whether the user just allowed it or the phone came back with access.
+ */
 public class PhoneConnectionSourceImpl(
     private val usbDeviceSource: UsbDeviceSource,
 ) : PhoneConnectionSource {
@@ -28,12 +26,20 @@ public class PhoneConnectionSourceImpl(
     @Volatile
     private var permissionRequests: SendChannel<PhoneId>? = null
 
+    private val newSearches = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
     override fun observeEvents(): Flow<PhoneConnectionEvent> {
-        return flow {
+        return channelFlow {
             val requests = Channel<PhoneId>(Channel.CONFLATED)
             permissionRequests = requests
 
-            emitAll(merge(discoveries(), permissionResults(requests = requests)))
+            PhoneLink(
+                usbDeviceSource = usbDeviceSource,
+                devices = usbDeviceSource.observeDevices().stateIn(scope = this),
+                permissionResults = permissionResults(requests = requests),
+                newSearches = newSearches,
+                events = this,
+            ).follow()
         }
     }
 
@@ -41,21 +47,13 @@ public class PhoneConnectionSourceImpl(
         permissionRequests?.trySend(phoneId)
     }
 
-    private fun discoveries(): Flow<PhoneConnectionEvent> {
-        return usbDeviceSource.observeDevices()
-            .map { devices ->
-                devices
-                    .filter(AttachedUsbDevice::canBePhone)
-                    .map(AttachedUsbDevice::toSourcePhone)
-            }
-            .distinctUntilChanged()
-            .dropWhile { phones -> phones.isEmpty() }
-            .map { phones -> PhoneConnectionEvent.Discovery(phones = phones) }
+    override fun searchAgain() {
+        newSearches.tryEmit(Unit)
     }
 
     private fun permissionResults(
         requests: ReceiveChannel<PhoneId>,
-    ): Flow<PhoneConnectionEvent> {
+    ): Flow<PhoneConnectionEvent.PermissionResult> {
         return channelFlow {
             requests.receiveAsFlow().collectLatest { phoneId ->
                 try {

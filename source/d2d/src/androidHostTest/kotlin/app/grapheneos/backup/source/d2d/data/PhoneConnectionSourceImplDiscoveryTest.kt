@@ -71,6 +71,32 @@ internal class PhoneConnectionSourceImplDiscoveryTest {
     }
 
     @Test
+    fun searchAgain_phonesUnchanged_sendsThemAgain() {
+        devices.value = listOf(pixel, keyboard)
+
+        runTest {
+            source.observeEvents().test {
+                skipItems(count = 1)
+
+                source.searchAgain()
+
+                assertEquals(expected = discoveryOf(pixel), actual = awaitItem())
+            }
+        }
+    }
+
+    @Test
+    fun searchAgain_nothingOnCable_sendsEmptyDiscovery() {
+        runTest {
+            source.observeEvents().test {
+                source.searchAgain()
+
+                assertEquals(expected = discoveryOf(), actual = awaitItem())
+            }
+        }
+    }
+
+    @Test
     fun observeEvents_phoneWithBlankProductName_isNamedAfterManufacturer() {
         assertEquals(
             expected = "Google",

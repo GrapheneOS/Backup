@@ -7,6 +7,7 @@ package app.grapheneos.backup.source.d2d.data.model
 public data class AttachedUsbDevice(
     val id: UsbDeviceId,
     val vendorId: Int,
+    val productId: Int,
     val interfaceClasses: Set<Int>,
     val streamsAudio: Boolean,
     val manufacturerName: String?,

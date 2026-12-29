@@ -152,6 +152,7 @@ private fun RowScope.FooterActions(
             )
         }
 
+        is ConnectUiState.Switching,
         is ConnectUiState.Confirm,
         is ConnectUiState.Reading,
         -> Unit
@@ -222,6 +223,7 @@ private fun primaryActionHeight(small: Boolean): Dp {
 
 private fun ConnectUiState.footerPadding(contentPadding: PaddingValues): PaddingValues {
     return when (this) {
+        is ConnectUiState.Switching,
         is ConnectUiState.Confirm,
         is ConnectUiState.Reading,
         -> NoPadding

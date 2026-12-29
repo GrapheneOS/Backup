@@ -29,6 +29,43 @@ internal class UsbDeviceSourceImplAccessTest {
     }
 
     @Test
+    fun hasAccess_androidAllowsDevice_returnsTrue() {
+        attached += listOf(galaxy, pixel)
+        every {
+            usbManager.hasPermission(
+                match<UsbDevice> { device -> device.deviceName == pixel.id.path },
+            )
+        } returns true
+
+        runTest {
+            val source = createUsbDeviceSource(usbManager = usbManager)
+
+            assertEquals(expected = true, actual = source.hasAccess(id = pixel.id))
+        }
+    }
+
+    @Test
+    fun hasAccess_androidWouldAskUser_returnsFalse() {
+        attached += pixel
+        every { usbManager.hasPermission(any<UsbDevice>()) } returns false
+
+        runTest {
+            val source = createUsbDeviceSource(usbManager = usbManager)
+
+            assertEquals(expected = false, actual = source.hasAccess(id = pixel.id))
+        }
+    }
+
+    @Test
+    fun hasAccess_deviceLeft_returnsFalse() {
+        runTest {
+            val source = createUsbDeviceSource(usbManager = usbManager)
+
+            assertEquals(expected = false, actual = source.hasAccess(id = pixel.id))
+        }
+    }
+
+    @Test
     fun requestAccess_userAllows_returnsTrue() {
         attached += pixel
 

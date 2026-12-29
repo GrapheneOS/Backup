@@ -55,6 +55,7 @@
     <string name="connect_picture_searching">The other phone needs to be connected and unlocked</string>
     <string name="connect_picture_notfound">The other phone isn’t detected on the cable</string>
     <string name="connect_picture_permission">This device needs your permission</string>
+    <string name="connect_picture_switching">The other phone is switching to transfer mode</string>
     <string name="connect_picture_confirm">The other phone needs confirmation</string>
 
     <!-- Choose data -->

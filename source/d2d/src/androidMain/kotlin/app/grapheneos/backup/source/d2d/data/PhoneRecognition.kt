@@ -7,6 +7,13 @@ import app.grapheneos.backup.source.d2d.data.model.SourcePhone
 
 private const val APPLE_VENDOR_ID = 0x05AC
 
+// Phones of every brand use this vendor id in accessory mode.
+private const val GOOGLE_VENDOR_ID = 0x18D1
+
+// The second one is for a phone with USB debugging turned on. The other ids of accessory mode are for
+// audio, which the app doesn't ask for.
+private val ACCESSORY_PRODUCT_IDS = setOf(0x2D00, 0x2D01)
+
 // The class of the device that a USB-C dock or adapter adds to describe itself.
 private const val USB_CLASS_BILLBOARD = 0x11
 
@@ -49,11 +56,19 @@ internal fun AttachedUsbDevice.canBePhone(): Boolean {
     }
 }
 
+internal fun AttachedUsbDevice.isInAccessoryMode(): Boolean {
+    return vendorId == GOOGLE_VENDOR_ID && productId in ACCESSORY_PRODUCT_IDS
+}
+
+internal fun AttachedUsbDevice.toPhoneId(): PhoneId {
+    return PhoneId(value = id.value)
+}
+
 internal fun AttachedUsbDevice.toSourcePhone(): SourcePhone {
     val names = listOfNotNull(productName, manufacturerName).map(String::withoutHiddenCharacters)
 
     return SourcePhone(
-        id = PhoneId(value = id.value),
+        id = toPhoneId(),
         name = names.firstOrNull(String::isNotEmpty),
     )
 }

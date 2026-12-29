@@ -234,11 +234,15 @@ private fun ConnectionTitle(
         ConnectUiState.Searching -> Res.string.connect_title
         ConnectUiState.NotFound -> Res.string.connect_notfound_title
         is ConnectUiState.Choose -> Res.string.connect_choose_title
-        is ConnectUiState.Permission -> Res.string.connect_permission_title
         is ConnectUiState.Confirm -> Res.string.connect_confirm_title
         is ConnectUiState.Reading -> Res.string.connect_reading_title
         is ConnectUiState.AccessAgain -> Res.string.connect_again_title
         is ConnectUiState.Declined -> Res.string.p_access_title
+
+        // The phone comes back as a new device, so the user may have to allow access once more.
+        is ConnectUiState.Permission,
+        is ConnectUiState.Switching,
+        -> Res.string.connect_permission_title
     }
 
     Text(
@@ -295,6 +299,16 @@ private fun ConnectContentChoosePreview() {
 private fun ConnectContentPermissionPreview() {
     PreviewConnectContent(
         state = PreviewPermission,
+    )
+}
+
+@PreviewPhoneWindow
+@Composable
+private fun ConnectContentSwitchingPreview() {
+    PreviewConnectContent(
+        state = ConnectUiState.Switching(
+            request = PreviewPermission,
+        ),
     )
 }
 

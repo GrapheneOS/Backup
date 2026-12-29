@@ -44,6 +44,12 @@ public interface UsbDeviceSource {
     public suspend fun requestAccess(id: UsbDeviceId): Boolean
 
     /**
+     * Whether the app may use the device already, as when the user chose "Always allow" for it
+     * earlier. False for a device that is gone.
+     */
+    public suspend fun hasAccess(id: UsbDeviceId): Boolean
+
+    /**
      * Asks a phone to switch to accessory mode, in which Android phones talk to an app on the other
      * end of the cable. The app must already have access to it. A phone that agrees leaves the cable
      * and comes back as another device, with a new id and the vendor and product ids of the mode.
@@ -95,6 +101,12 @@ public class UsbDeviceSourceImpl(
             }
 
             granted
+        }
+    }
+
+    override suspend fun hasAccess(id: UsbDeviceId): Boolean {
+        return withContext(ioDispatcher) {
+            usbManager.deviceList[id.path]?.let(usbManager::hasPermission) ?: false
         }
     }
 
@@ -216,6 +228,7 @@ private fun UsbDevice.toAttachedUsbDevice(departureCount: Int): AttachedUsbDevic
     return AttachedUsbDevice(
         id = UsbDeviceId(path = deviceName, departureCount = departureCount),
         vendorId = vendorId,
+        productId = productId,
         interfaceClasses = interfaces.map(UsbInterface::getInterfaceClass).toSet(),
         streamsAudio = interfaces.any(UsbInterface::streamsAudio),
         manufacturerName = manufacturerName,

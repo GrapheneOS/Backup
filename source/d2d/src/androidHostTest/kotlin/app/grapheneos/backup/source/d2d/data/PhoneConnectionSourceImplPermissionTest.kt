@@ -24,17 +24,17 @@ internal class PhoneConnectionSourceImplPermissionTest {
     private val source = PhoneConnectionSourceImpl(usbDeviceSource = usbDeviceSource)
 
     @Test
-    fun requestPermission_userAllows_sendsGranted() {
-        devices.value = listOf(pixel)
-        coEvery { usbDeviceSource.requestAccess(id = pixel.id) } returns true
+    fun requestPermission_userAllowsPhoneInAccessoryMode_sendsGranted() {
+        devices.value = listOf(pixelAccessory)
+        coEvery { usbDeviceSource.requestAccess(id = pixelAccessory.id) } returns true
 
         runTest {
             assertEquals(
                 expected = PhoneConnectionEvent.PermissionResult(
-                    id = phoneIdOf(pixel),
+                    id = phoneIdOf(pixelAccessory),
                     granted = true,
                 ),
-                actual = permissionResultOf(device = pixel),
+                actual = permissionResultOf(device = pixelAccessory),
             )
         }
     }
@@ -75,7 +75,7 @@ internal class PhoneConnectionSourceImplPermissionTest {
     fun requestPermission_phoneLeftBefore_nextRequestIsAnswered() {
         devices.value = listOf(pixel, galaxy)
         coEvery { usbDeviceSource.requestAccess(id = pixel.id) } throws PhoneDisconnectedException()
-        coEvery { usbDeviceSource.requestAccess(id = galaxy.id) } returns true
+        coEvery { usbDeviceSource.requestAccess(id = galaxy.id) } returns false
 
         runTest {
             source.observeEvents().test {
@@ -88,7 +88,7 @@ internal class PhoneConnectionSourceImplPermissionTest {
                 assertEquals(
                     expected = PhoneConnectionEvent.PermissionResult(
                         id = phoneIdOf(galaxy),
-                        granted = true,
+                        granted = false,
                     ),
                     actual = awaitItem(),
                 )
@@ -101,7 +101,7 @@ internal class PhoneConnectionSourceImplPermissionTest {
         val olderAnswer = CompletableDeferred<Boolean>()
         devices.value = listOf(pixel, galaxy)
         coEvery { usbDeviceSource.requestAccess(id = pixel.id) } coAnswers { olderAnswer.await() }
-        coEvery { usbDeviceSource.requestAccess(id = galaxy.id) } returns true
+        coEvery { usbDeviceSource.requestAccess(id = galaxy.id) } returns false
 
         runTest {
             source.observeEvents().test {
@@ -116,7 +116,7 @@ internal class PhoneConnectionSourceImplPermissionTest {
                 assertEquals(
                     expected = PhoneConnectionEvent.PermissionResult(
                         id = phoneIdOf(galaxy),
-                        granted = true,
+                        granted = false,
                     ),
                     actual = awaitItem(),
                 )
@@ -127,8 +127,8 @@ internal class PhoneConnectionSourceImplPermissionTest {
 
     @Test
     fun requestPermission_olderScreenStillListens_answersTheNewerOne() {
-        devices.value = listOf(pixel)
-        coEvery { usbDeviceSource.requestAccess(id = pixel.id) } returns true
+        devices.value = listOf(pixelAccessory)
+        coEvery { usbDeviceSource.requestAccess(id = pixelAccessory.id) } returns true
 
         runTest {
             source.observeEvents().test {
@@ -136,12 +136,38 @@ internal class PhoneConnectionSourceImplPermissionTest {
 
                 assertEquals(
                     expected = PhoneConnectionEvent.PermissionResult(
-                        id = phoneIdOf(pixel),
+                        id = phoneIdOf(pixelAccessory),
                         granted = true,
                     ),
-                    actual = permissionResultOf(device = pixel),
+                    actual = permissionResultOf(device = pixelAccessory),
                 )
                 expectNoEvents()
+            }
+        }
+    }
+
+    @Test
+    fun requestPermission_searchedAgainBeforeAnswer_stillAnswers() {
+        val answer = CompletableDeferred<Boolean>()
+        devices.value = listOf(pixel)
+        coEvery { usbDeviceSource.requestAccess(id = pixel.id) } coAnswers { answer.await() }
+
+        runTest {
+            source.observeEvents().test {
+                skipItems(count = 1)
+
+                source.requestPermission(phoneId = phoneIdOf(pixel))
+                source.searchAgain()
+                skipItems(count = 1)
+                answer.complete(false)
+
+                assertEquals(
+                    expected = PhoneConnectionEvent.PermissionResult(
+                        id = phoneIdOf(pixel),
+                        granted = false,
+                    ),
+                    actual = awaitItem(),
+                )
             }
         }
     }

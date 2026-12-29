@@ -71,6 +71,7 @@ internal fun usbDeviceOf(device: AttachedUsbDevice): UsbDevice {
     return mockk {
         every { deviceName } returns device.id.path
         every { vendorId } returns device.vendorId
+        every { productId } returns device.productId
         every { interfaceCount } returns interfaces.size
         every { getInterface(any()) } answers { interfaces[firstArg()] }
         every { manufacturerName } returns device.manufacturerName

@@ -10,15 +10,24 @@ import app.grapheneos.backup.source.d2d.data.model.UsbDeviceId
 internal val pixel = AttachedUsbDevice(
     id = UsbDeviceId(path = "/dev/bus/usb/001/002", departureCount = 0),
     vendorId = 0x18D1,
+    productId = 0x4EE1,
     interfaceClasses = setOf(UsbConstants.USB_CLASS_STILL_IMAGE),
     streamsAudio = false,
     manufacturerName = "Google",
     productName = "Pixel 6",
 )
 
+/** What [pixel] comes back as once it has switched to accessory mode. */
+internal val pixelAccessory = pixel.copy(
+    id = UsbDeviceId(path = "/dev/bus/usb/001/006", departureCount = 0),
+    productId = 0x2D00,
+    interfaceClasses = setOf(UsbConstants.USB_CLASS_VENDOR_SPEC),
+)
+
 internal val galaxy = AttachedUsbDevice(
     id = UsbDeviceId(path = "/dev/bus/usb/001/003", departureCount = 0),
     vendorId = 0x04E8,
+    productId = 0x6860,
     interfaceClasses = setOf(
         UsbConstants.USB_CLASS_STILL_IMAGE,
         UsbConstants.USB_CLASS_COMM,
@@ -32,6 +41,7 @@ internal val galaxy = AttachedUsbDevice(
 internal val keyboard = AttachedUsbDevice(
     id = UsbDeviceId(path = "/dev/bus/usb/001/004", departureCount = 0),
     vendorId = 0x046D,
+    productId = 0xC31C,
     interfaceClasses = setOf(UsbConstants.USB_CLASS_HID),
     streamsAudio = false,
     manufacturerName = "Logitech",
@@ -41,6 +51,7 @@ internal val keyboard = AttachedUsbDevice(
 internal val headset = AttachedUsbDevice(
     id = UsbDeviceId(path = "/dev/bus/usb/001/005", departureCount = 0),
     vendorId = 0x18D1,
+    productId = 0x5033,
     interfaceClasses = setOf(UsbConstants.USB_CLASS_AUDIO, UsbConstants.USB_CLASS_HID),
     streamsAudio = true,
     manufacturerName = "Google",
@@ -59,8 +70,10 @@ internal fun phoneIdOf(device: AttachedUsbDevice): PhoneId {
 
 internal fun discoveryOf(vararg devices: AttachedUsbDevice): PhoneConnectionEvent {
     return PhoneConnectionEvent.Discovery(
-        phones = devices.map { device ->
-            SourcePhone(id = phoneIdOf(device), name = device.productName)
-        },
+        phones = devices.map(::sourcePhoneOf),
     )
+}
+
+internal fun sourcePhoneOf(device: AttachedUsbDevice): SourcePhone {
+    return SourcePhone(id = phoneIdOf(device), name = device.productName)
 }
